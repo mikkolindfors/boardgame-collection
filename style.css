@@ -531,12 +531,6 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
 .sale-btn[aria-pressed="true"] { color: var(--gold); }
 .remove-btn { color: var(--danger); }
 
-.status-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .status-badge {
   padding: 3px 8px;
   border-radius: 999px;
@@ -548,12 +542,6 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
   color: #d7c2ff;
   background: rgba(150, 120, 230, 0.14);
   border: 1px solid rgba(150, 120, 230, 0.35);
-}
-
-.sale-badge {
-  color: #f0d7a4;
-  background: rgba(226, 177, 90, 0.16);
-  border: 1px solid rgba(226, 177, 90, 0.4);
 }
 
 .game-card.is-for-sale {

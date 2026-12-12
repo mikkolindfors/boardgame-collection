@@ -673,21 +673,6 @@ function gameCard(game) {
     titleRow.append(year);
   }
 
-  const badges = document.createElement("div");
-  badges.className = "status-badges";
-  if (game.isExpansion) {
-    const expansion = document.createElement("span");
-    expansion.className = "status-badge expansion-badge";
-    expansion.textContent = t("expansionBadge");
-    badges.append(expansion);
-  }
-  if (game.forSale) {
-    const sale = document.createElement("span");
-    sale.className = "status-badge sale-badge";
-    sale.textContent = t("forSaleOn");
-    badges.append(sale);
-  }
-
   const rating = document.createElement("p");
   rating.className = "rating-line";
   const ratingBits = [];
@@ -697,11 +682,14 @@ function gameCard(game) {
   if (game.weight != null) {
     ratingBits.push(metaChip("weight", formatDecimal(game.weight), "rating-chip"));
   }
+  if (game.isExpansion) {
+    const expansion = document.createElement("span");
+    expansion.className = "status-badge expansion-badge";
+    expansion.textContent = t("expansionBadge");
+    ratingBits.push(expansion);
+  }
   if (ratingBits.length) {
-    ratingBits.forEach((bit, index) => {
-      if (index) rating.append(document.createTextNode(" "));
-      rating.append(bit);
-    });
+    ratingBits.forEach((bit) => rating.append(bit));
   } else {
     rating.textContent = t("noRating");
   }
@@ -720,7 +708,6 @@ function gameCard(game) {
     .forEach((item) => facts.append(item));
 
   content.append(titleRow);
-  if (badges.childElementCount) content.append(badges);
   content.append(rating);
   if (facts.childElementCount) content.append(facts);
   if (game.designers?.length) {
