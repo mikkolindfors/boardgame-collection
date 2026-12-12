@@ -65,47 +65,37 @@
       </div>
       <p class="hint" data-i18n="playersHint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
     </div>
-    <div class="range-grid">
-      <fieldset>
-        <legend data-i18n="playtimeLegend">Peliaika, min</legend>
-        <div class="range-inputs">
-          <input id="playtimeMin" class="filter-input" data-bound="playtimeMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="playtimeMinAria" placeholder="min" aria-label="Peliaika vähintään">
-          <span aria-hidden="true">–</span>
-          <input id="playtimeMax" class="filter-input" data-bound="playtimeMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="playtimeMaxAria" placeholder="max" aria-label="Peliaika enintään">
+    <div class="slider-grid">
+      <div class="slider-group" data-slider="playtime">
+        <div class="slider-head">
+          <span data-i18n="playtimeLegend">Peliaika, min</span>
+          <span id="playtimeValue" class="slider-value"></span>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend data-i18n="weightLegend">Vaikeustaso, 1–5</legend>
-        <div class="range-inputs">
-          <input id="weightMin" class="filter-input" data-bound="weightMin" type="text" inputmode="decimal" data-i18n-placeholder="boundMin" data-i18n-aria="weightMinAria" placeholder="min" aria-label="Vaikeustaso vähintään">
-          <span aria-hidden="true">–</span>
-          <input id="weightMax" class="filter-input" data-bound="weightMax" type="text" inputmode="decimal" data-i18n-placeholder="boundMax" data-i18n-aria="weightMaxAria" placeholder="max" aria-label="Vaikeustaso enintään">
+        <div class="dual-range">
+          <input id="playtimeMin" type="range" data-bound="playtimeMin" data-i18n-aria="playtimeMinAria" min="0" max="240" step="5" value="0" aria-label="Peliaika vähintään">
+          <input id="playtimeMax" type="range" data-bound="playtimeMax" data-i18n-aria="playtimeMaxAria" min="0" max="240" step="5" value="240" aria-label="Peliaika enintään">
         </div>
-      </fieldset>
-      <fieldset>
-        <legend data-i18n="yearLegend">Julkaisuvuosi</legend>
-        <div class="range-inputs">
-          <input id="yearMin" class="filter-input" data-bound="yearMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="yearMinAria" placeholder="min" aria-label="Julkaisuvuosi vähintään">
-          <span aria-hidden="true">–</span>
-          <input id="yearMax" class="filter-input" data-bound="yearMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="yearMaxAria" placeholder="max" aria-label="Julkaisuvuosi enintään">
+      </div>
+      <div class="slider-group" data-slider="weight">
+        <div class="slider-head">
+          <span data-i18n="weightLegend">Vaikeustaso</span>
+          <span id="weightValue" class="slider-value"></span>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend data-i18n="ratingLegend">Arvosana</legend>
-        <div class="range-inputs">
-          <input id="ratingMin" class="filter-input" data-bound="ratingMin" type="text" inputmode="decimal" data-i18n-placeholder="boundMin" data-i18n-aria="ratingMinAria" placeholder="min" aria-label="Arvosana vähintään">
-          <span aria-hidden="true">–</span>
-          <input id="ratingMax" class="filter-input" data-bound="ratingMax" type="text" inputmode="decimal" data-i18n-placeholder="boundMax" data-i18n-aria="ratingMaxAria" placeholder="max" aria-label="Arvosana enintään">
+        <div class="dual-range">
+          <input id="weightMin" type="range" data-bound="weightMin" data-i18n-aria="weightMinAria" min="1" max="5" step="0.1" value="1" aria-label="Vaikeustaso vähintään">
+          <input id="weightMax" type="range" data-bound="weightMax" data-i18n-aria="weightMaxAria" min="1" max="5" step="0.1" value="5" aria-label="Vaikeustaso enintään">
         </div>
-      </fieldset>
-      <fieldset>
-        <legend data-i18n="rankLegend">BGG-sijoitus</legend>
-        <div class="range-inputs">
-          <input id="rankMin" class="filter-input" data-bound="rankMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="rankMinAria" placeholder="min" aria-label="Sijoitus vähintään">
-          <span aria-hidden="true">–</span>
-          <input id="rankMax" class="filter-input" data-bound="rankMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="rankMaxAria" placeholder="max" aria-label="Sijoitus enintään">
+      </div>
+      <div class="slider-group" data-slider="rating">
+        <div class="slider-head">
+          <span data-i18n="ratingLegend">Arvosana</span>
+          <span id="ratingValue" class="slider-value"></span>
         </div>
-      </fieldset>
+        <div class="dual-range">
+          <input id="ratingMin" type="range" data-bound="ratingMin" data-i18n-aria="ratingMinAria" min="1" max="10" step="0.1" value="1" aria-label="Arvosana vähintään">
+          <input id="ratingMax" type="range" data-bound="ratingMax" data-i18n-aria="ratingMaxAria" min="1" max="10" step="0.1" value="10" aria-label="Arvosana enintään">
+        </div>
+      </div>
     </div>
   </section>
   <p id="status" class="status" role="status"></p>

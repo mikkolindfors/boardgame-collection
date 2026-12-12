@@ -7,7 +7,7 @@ const sortKeyEl = document.getElementById("sortKey");
 const sortDirBtn = document.getElementById("sortDir");
 
 const STORAGE_KEY = "boardgames";
-const FILTERS_KEY = "bg-filters";
+const FILTERS_KEY = "bg-filters-v2";
 const PLAYER_RANGES = {
   "1": [1, 1],
   "2": [2, 2],
@@ -15,18 +15,12 @@ const PLAYER_RANGES = {
   "5-6": [5, 6],
   "7+": [7, 99],
 };
-const RANGE_FIELDS = [
-  "playtimeMin",
-  "playtimeMax",
-  "weightMin",
-  "weightMax",
-  "yearMin",
-  "yearMax",
-  "ratingMin",
-  "ratingMax",
-  "rankMin",
-  "rankMax",
-];
+const SLIDERS = {
+  playtime: { min: 0, max: 240, step: 5, decimals: 0 },
+  weight: { min: 1, max: 5, step: 0.1, decimals: 1 },
+  rating: { min: 1, max: 10, step: 0.1, decimals: 1 },
+};
+const SLIDER_FIELDS = Object.keys(SLIDERS).flatMap((key) => [`${key}Min`, `${key}Max`]);
 const SORT_DEFAULTS = {
   added: "desc",
   name: "asc",
@@ -62,6 +56,7 @@ document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const previousError = statusEl.classList.contains("error");
   setLang(button.dataset.lang);
   updateSortButton();
+  updateSliderLabels();
   if (previousStatus) setStatus(previousStatus, previousError, previousStatusVars);
   if (!suggestions.hidden) {
     if (results.length) renderSuggestions();
@@ -74,6 +69,10 @@ document.querySelector(".filters").addEventListener("input", (event) => {
   const bound = event.target.dataset.bound;
   if (!bound) return;
   filters[bound] = event.target.value;
+  if (bound.endsWith("Min") || bound.endsWith("Max")) {
+    clampSliderPair(bound.replace(/(Min|Max)$/, ""));
+  }
+  updateSliderLabels();
   persistFilters();
   renderCollection();
 });
@@ -285,14 +284,25 @@ function matchesFilters(game) {
   const query = filters.name.trim().toLocaleLowerCase(localeTag());
   if (query && !(game.name || "").toLocaleLowerCase(localeTag()).includes(query)) return false;
   if (!matchesPlayerFilter(game)) return false;
-  if (!overlapsBounds(game.minPlaytime, game.maxPlaytime, filters.playtimeMin, filters.playtimeMax)) {
+  if (
+    !isFullSlider("playtime") &&
+    !overlapsBounds(game.minPlaytime, game.maxPlaytime, filters.playtimeMin, filters.playtimeMax)
+  ) {
     return false;
   }
-  if (!inBounds(game.weight, filters.weightMin, filters.weightMax)) return false;
-  if (!inBounds(game.year, filters.yearMin, filters.yearMax)) return false;
-  if (!inBounds(game.rating, filters.ratingMin, filters.ratingMax)) return false;
-  if (!inBounds(game.rank, filters.rankMin, filters.rankMax)) return false;
+  if (!isFullSlider("weight") && !inBounds(game.weight, filters.weightMin, filters.weightMax)) {
+    return false;
+  }
+  if (!isFullSlider("rating") && !inBounds(game.rating, filters.ratingMin, filters.ratingMax)) {
+    return false;
+  }
   return true;
+}
+
+function isFullSlider(key) {
+  const spec = SLIDERS[key];
+  if (!spec) return true;
+  return Number(filters[`${key}Min`]) <= spec.min && Number(filters[`${key}Max`]) >= spec.max;
 }
 
 function matchesPlayerFilter(game) {
@@ -338,37 +348,41 @@ function parseBound(value) {
 }
 
 function defaultFilters() {
-  return {
-    name: "",
-    players: [],
-    playtimeMin: "",
-    playtimeMax: "",
-    weightMin: "",
-    weightMax: "",
-    yearMin: "",
-    yearMax: "",
-    ratingMin: "",
-    ratingMax: "",
-    rankMin: "",
-    rankMax: "",
-  };
+  const next = { name: "", players: [] };
+  for (const [key, spec] of Object.entries(SLIDERS)) {
+    next[`${key}Min`] = String(spec.min);
+    next[`${key}Max`] = String(spec.max);
+  }
+  return next;
 }
 
 function loadFilters() {
-  const filters = defaultFilters();
+  const next = defaultFilters();
   try {
     const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || "{}");
-    if (typeof saved.name === "string") filters.name = saved.name.slice(0, 80);
+    if (typeof saved.name === "string") next.name = saved.name.slice(0, 80);
     if (Array.isArray(saved.players)) {
-      filters.players = saved.players.filter((id) => PLAYER_RANGES[id]);
+      next.players = saved.players.filter((id) => PLAYER_RANGES[id]);
     }
-    for (const key of RANGE_FIELDS) {
-      if (typeof saved[key] === "string") filters[key] = saved[key].slice(0, 12);
+    for (const [key, spec] of Object.entries(SLIDERS)) {
+      next[`${key}Min`] = clampSaved(saved[`${key}Min`], spec.min, spec);
+      next[`${key}Max`] = clampSaved(saved[`${key}Max`], spec.max, spec);
+      if (Number(next[`${key}Min`]) > Number(next[`${key}Max`])) {
+        next[`${key}Min`] = String(spec.min);
+        next[`${key}Max`] = String(spec.max);
+      }
     }
   } catch {
     return defaultFilters();
   }
-  return filters;
+  return next;
+}
+
+function clampSaved(value, fallback, spec) {
+  if (value == null || String(value).trim() === "") return String(fallback);
+  const number = Number(String(value).trim().replace(",", "."));
+  if (!Number.isFinite(number)) return String(fallback);
+  return String(Math.min(spec.max, Math.max(spec.min, number)));
 }
 
 function persistFilters() {
@@ -380,9 +394,56 @@ function syncFilterControls() {
   document.querySelectorAll(".chip").forEach((chip) => {
     chip.setAttribute("aria-pressed", filters.players.includes(chip.dataset.id) ? "true" : "false");
   });
-  for (const key of RANGE_FIELDS) {
-    document.getElementById(key).value = filters[key];
+  for (const key of SLIDER_FIELDS) {
+    const input = document.getElementById(key);
+    if (input) input.value = filters[key];
   }
+  for (const key of Object.keys(SLIDERS)) clampSliderPair(key);
+  updateSliderLabels();
+}
+
+function clampSliderPair(key) {
+  const spec = SLIDERS[key];
+  if (!spec) return;
+  let min = Number(filters[`${key}Min`]);
+  let max = Number(filters[`${key}Max`]);
+  if (!Number.isFinite(min)) min = spec.min;
+  if (!Number.isFinite(max)) max = spec.max;
+  min = Math.min(spec.max, Math.max(spec.min, min));
+  max = Math.min(spec.max, Math.max(spec.min, max));
+  if (min > max) [min, max] = [max, min];
+  filters[`${key}Min`] = String(min);
+  filters[`${key}Max`] = String(max);
+  const minInput = document.getElementById(`${key}Min`);
+  const maxInput = document.getElementById(`${key}Max`);
+  if (minInput) {
+    minInput.value = min;
+    minInput.style.zIndex = min >= max - Number(spec.step) ? "5" : "3";
+  }
+  if (maxInput) {
+    maxInput.value = max;
+    maxInput.style.zIndex = "4";
+  }
+}
+
+function updateSliderLabels() {
+  for (const [key, spec] of Object.entries(SLIDERS)) {
+    const min = Number(filters[`${key}Min`]);
+    const max = Number(filters[`${key}Max`]);
+    const label = document.getElementById(`${key}Value`);
+    if (!label) continue;
+    label.textContent = t(`${key}Range`, {
+      min: formatSliderValue(min, spec.decimals),
+      max: formatSliderValue(max, spec.decimals),
+    });
+  }
+}
+
+function formatSliderValue(value, decimals) {
+  return new Intl.NumberFormat(localeTag(), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
 }
 
 function gameCard(game) {
