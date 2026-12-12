@@ -73,6 +73,14 @@ header {
   justify-items: end;
 }
 
+.meta-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .lang-switch {
   display: inline-flex;
   gap: 4px;
@@ -80,6 +88,59 @@ header {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(30, 26, 22, 0.72);
+}
+
+.site-stats {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.stat-btn,
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(30, 26, 22, 0.72);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stat-btn {
+  cursor: pointer;
+}
+
+.stat-btn:hover:not(:disabled) {
+  border-color: rgba(226, 177, 90, 0.45);
+  color: var(--gold);
+}
+
+.stat-btn[aria-pressed="true"],
+.stat-btn:disabled {
+  color: var(--gold);
+  border-color: rgba(226, 177, 90, 0.45);
+  cursor: default;
+}
+
+.stat-icon {
+  display: inline-grid;
+  width: 1em;
+  height: 1em;
+  place-items: center;
+  color: inherit;
+}
+
+.stat-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .lang-btn {
@@ -146,7 +207,7 @@ h1, h2, p { margin: 0; }
   outline: none;
 }
 
-#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .description-toggle:focus-visible {
+#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .stat-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .description-toggle:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
@@ -709,6 +770,7 @@ footer a { color: var(--gold); }
 @media (max-width: 720px) {
   .header-top, .toolbar, .sort-controls { display: grid; }
   .header-meta { justify-items: start; }
+  .meta-controls { justify-content: flex-start; }
   .count { justify-self: start; }
   #sortDir { width: 100%; }
 }

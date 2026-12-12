@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lautapelikokoelma</title>
+<title>Lautapelikokoelmani</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="top-bar">
   <div class="top-bar-inner">
-    <h1 data-i18n="brand">Lautapelikokoelma</h1>
+    <h1 data-i18n="brand">Lautapelikokoelmani</h1>
   </div>
 </div>
 <header>
@@ -19,9 +19,21 @@
       <p class="subtitle" data-i18n="subtitle">Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.</p>
     </div>
     <div class="header-meta">
-      <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
-        <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      <div class="meta-controls">
+        <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
+          <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="site-stats">
+          <button id="thumbBtn" type="button" class="stat-btn" aria-pressed="false" aria-label="Anna peukku">
+            <span class="stat-icon" data-icon="thumb"></span>
+            <span id="thumbCount">–</span>
+          </button>
+          <span id="visitorStat" class="stat-pill" aria-label="Käyttäjiä">
+            <span class="stat-icon" data-icon="visitors"></span>
+            <span id="visitorCount">–</span>
+          </span>
+        </div>
       </div>
       <p id="count" class="count"></p>
     </div>
@@ -157,6 +169,7 @@
 <script src="bgg.js"></script>
 <script src="print.js"></script>
 <script src="transfer.js"></script>
+<script src="stats.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

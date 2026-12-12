@@ -1,4 +1,4 @@
-# Lautapelikokoelma
+# Lautapelikokoelmani / My boardgame collection
 
 Hae omistamasi lautapelit, lisää ne kokoelmaan, rajaa ja lajittele niitä. Kansi ja perustiedot haetaan BoardGameGeekistä. Kokoelma säilyy omassa selaimessasi.
 

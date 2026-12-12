@@ -2,11 +2,17 @@ const LANG_KEY = "bg-lang";
 
 const STRINGS = {
   fi: {
-    documentTitle: "Lautapelikokoelma",
-    brand: "Lautapelikokoelma",
+    documentTitle: "Lautapelikokoelmani",
+    brand: "Lautapelikokoelmani",
     subtitle:
       "Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.",
     language: "Kieli",
+    thumbTitle: "Anna peukku tälle sivulle",
+    thumbGivenTitle: "Olet jo antanut peukun",
+    thumbAria: "Anna peukku, peukkuja {count}",
+    thumbGivenAria: "Peukku annettu, peukkuja {count}",
+    visitorsTitle: "Sivun käyttäjiä",
+    visitorsAria: "Sivun käyttäjiä {count}",
     searchLabel: "Hae lautapeliä",
     searchPlaceholder: "Hae lautapeliä, esimerkiksi Wingspan",
     sortLabel: "Lajittele",
@@ -115,11 +121,17 @@ const STRINGS = {
     showLess: "Näytä vähemmän",
   },
   en: {
-    documentTitle: "Board game collection",
-    brand: "Board game collection",
+    documentTitle: "My boardgame collection",
+    brand: "My boardgame collection",
     subtitle:
       "Search for a game you own and add it to your collection. Cover art and basic details come from BoardGameGeek.",
     language: "Language",
+    thumbTitle: "Give this page a thumbs up",
+    thumbGivenTitle: "You already gave a thumbs up",
+    thumbAria: "Give a thumbs up, {count} thumbs",
+    thumbGivenAria: "Thumbs up given, {count} thumbs",
+    visitorsTitle: "People who used this page",
+    visitorsAria: "{count} people used this page",
     searchLabel: "Search for a board game",
     searchPlaceholder: "Search for a board game, for example Wingspan",
     sortLabel: "Sort by",
