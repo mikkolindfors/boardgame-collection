@@ -178,15 +178,12 @@ function boardgameRank(rankinfo) {
   return asInt(row?.rank);
 }
 
-function plainText(value, limit = 420) {
+function plainText(value) {
   if (!value) return "";
-  const text = new DOMParser()
+  return new DOMParser()
     .parseFromString(String(value), "text/html")
     .body.textContent.replace(/\s+/g, " ")
     .trim();
-  if (text.length <= limit) return text;
-  const clipped = text.slice(0, limit - 1).replace(/\s+\S*$/, "");
-  return `${clipped || text.slice(0, limit - 1)}…`;
 }
 
 function asInt(value) {

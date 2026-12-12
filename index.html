@@ -46,67 +46,97 @@
   </div>
 </header>
 <main>
-  <section class="filters" data-i18n-aria="filtersAria" aria-label="Rajaa kokoelmaa">
-    <div class="filters-head">
+  <details class="filters panel">
+    <summary class="panel-summary">
       <h2 data-i18n="filtersTitle">Rajaa kokoelmaa</h2>
-      <button id="clearFilters" type="button" data-i18n="clearFilters">Tyhjennä rajaukset</button>
+      <div class="filters-actions">
+        <button id="printPdf" type="button" data-i18n="printPdf">Tulosta PDF</button>
+        <button id="clearFilters" type="button" data-i18n="clearFilters">Tyhjennä rajaukset</button>
+      </div>
+    </summary>
+    <div class="panel-body filters-body">
+      <label class="filter-field"><span data-i18n="filterName">Nimi</span>
+        <input id="filterName" class="filter-input" data-bound="name" type="search" data-i18n-placeholder="filterNamePlaceholder" placeholder="Rajaa nimellä" autocomplete="off">
+      </label>
+      <div class="filter-group">
+        <span id="playersLabel" data-i18n="players">Pelaajat</span>
+        <div class="chips" role="group" aria-labelledby="playersLabel">
+          <button type="button" class="chip" data-group="players" data-id="1" aria-pressed="false">1</button>
+          <button type="button" class="chip" data-group="players" data-id="2" aria-pressed="false">2</button>
+          <button type="button" class="chip" data-group="players" data-id="2-4" aria-pressed="false">2–4</button>
+          <button type="button" class="chip" data-group="players" data-id="5-6" aria-pressed="false">5–6</button>
+          <button type="button" class="chip" data-group="players" data-id="7+" aria-pressed="false">7+</button>
+        </div>
+        <p class="hint" data-i18n="playersHint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-group" data-slider="playtime">
+          <div class="slider-head">
+            <span data-i18n="playtimeLegend">Peliaika, min</span>
+            <span id="playtimeValue" class="slider-value"></span>
+          </div>
+          <div class="dual-range">
+            <input id="playtimeMin" type="range" data-bound="playtimeMin" data-i18n-aria="playtimeMinAria" min="0" max="240" step="5" value="0" aria-label="Peliaika vähintään">
+            <input id="playtimeMax" type="range" data-bound="playtimeMax" data-i18n-aria="playtimeMaxAria" min="0" max="240" step="5" value="240" aria-label="Peliaika enintään">
+          </div>
+        </div>
+        <div class="slider-group" data-slider="weight">
+          <div class="slider-head">
+            <span data-i18n="weightLegend">Vaikeustaso</span>
+            <span id="weightValue" class="slider-value"></span>
+          </div>
+          <div class="dual-range">
+            <input id="weightMin" type="range" data-bound="weightMin" data-i18n-aria="weightMinAria" min="1" max="5" step="0.1" value="1" aria-label="Vaikeustaso vähintään">
+            <input id="weightMax" type="range" data-bound="weightMax" data-i18n-aria="weightMaxAria" min="1" max="5" step="0.1" value="5" aria-label="Vaikeustaso enintään">
+          </div>
+        </div>
+        <div class="slider-group" data-slider="rating">
+          <div class="slider-head">
+            <span data-i18n="ratingLegend">Arvosana</span>
+            <span id="ratingValue" class="slider-value"></span>
+          </div>
+          <div class="dual-range">
+            <input id="ratingMin" type="range" data-bound="ratingMin" data-i18n-aria="ratingMinAria" min="1" max="10" step="0.1" value="1" aria-label="Arvosana vähintään">
+            <input id="ratingMax" type="range" data-bound="ratingMax" data-i18n-aria="ratingMaxAria" min="1" max="10" step="0.1" value="10" aria-label="Arvosana enintään">
+          </div>
+        </div>
+      </div>
     </div>
-    <label class="filter-field"><span data-i18n="filterName">Nimi</span>
-      <input id="filterName" class="filter-input" data-bound="name" type="search" data-i18n-placeholder="filterNamePlaceholder" placeholder="Rajaa nimellä" autocomplete="off">
-    </label>
-    <div class="filter-group">
-      <span id="playersLabel" data-i18n="players">Pelaajat</span>
-      <div class="chips" role="group" aria-labelledby="playersLabel">
-        <button type="button" class="chip" data-group="players" data-id="1" aria-pressed="false">1</button>
-        <button type="button" class="chip" data-group="players" data-id="2" aria-pressed="false">2</button>
-        <button type="button" class="chip" data-group="players" data-id="2-4" aria-pressed="false">2–4</button>
-        <button type="button" class="chip" data-group="players" data-id="5-6" aria-pressed="false">5–6</button>
-        <button type="button" class="chip" data-group="players" data-id="7+" aria-pressed="false">7+</button>
+  </details>
+  <details class="transfer panel">
+    <summary class="panel-summary">
+      <h2 data-i18n="transferTitle">Siirrä kokoelmaa</h2>
+    </summary>
+    <div class="panel-body transfer-body">
+      <p class="hint" data-i18n="transferHint">Vie tiedosto yhdellä laitteella ja tuo se toisella, niin sama kokoelma toimii tietokoneella ja puhelimella.</p>
+      <div class="transfer-actions">
+        <button id="exportJson" type="button" data-i18n="exportJson">Vie varmuuskopio</button>
+        <label class="file-btn">
+          <span data-i18n="importJson">Tuo varmuuskopio</span>
+          <input id="importJson" type="file" accept=".json,application/json" hidden>
+        </label>
+        <button id="exportBggCsv" type="button" data-i18n="exportBggCsv">Vie BGG-CSV</button>
+        <label class="file-btn">
+          <span data-i18n="importBggCsv">Tuo BGG-CSV</span>
+          <input id="importBggCsv" type="file" accept=".csv,text/csv" hidden>
+        </label>
       </div>
-      <p class="hint" data-i18n="playersHint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
+      <p class="hint" data-i18n="bggTransferHint">BGG-tuonti: lataa kokoelma BGG:stä (Collection → Download board games: owned) ja tuo CSV tähän. BGG-vienti tuottaa CSV:n, jonka voit syöttää BGG:n kokoelmatyökaluihin.</p>
     </div>
-    <div class="slider-grid">
-      <div class="slider-group" data-slider="playtime">
-        <div class="slider-head">
-          <span data-i18n="playtimeLegend">Peliaika, min</span>
-          <span id="playtimeValue" class="slider-value"></span>
-        </div>
-        <div class="dual-range">
-          <input id="playtimeMin" type="range" data-bound="playtimeMin" data-i18n-aria="playtimeMinAria" min="0" max="240" step="5" value="0" aria-label="Peliaika vähintään">
-          <input id="playtimeMax" type="range" data-bound="playtimeMax" data-i18n-aria="playtimeMaxAria" min="0" max="240" step="5" value="240" aria-label="Peliaika enintään">
-        </div>
-      </div>
-      <div class="slider-group" data-slider="weight">
-        <div class="slider-head">
-          <span data-i18n="weightLegend">Vaikeustaso</span>
-          <span id="weightValue" class="slider-value"></span>
-        </div>
-        <div class="dual-range">
-          <input id="weightMin" type="range" data-bound="weightMin" data-i18n-aria="weightMinAria" min="1" max="5" step="0.1" value="1" aria-label="Vaikeustaso vähintään">
-          <input id="weightMax" type="range" data-bound="weightMax" data-i18n-aria="weightMaxAria" min="1" max="5" step="0.1" value="5" aria-label="Vaikeustaso enintään">
-        </div>
-      </div>
-      <div class="slider-group" data-slider="rating">
-        <div class="slider-head">
-          <span data-i18n="ratingLegend">Arvosana</span>
-          <span id="ratingValue" class="slider-value"></span>
-        </div>
-        <div class="dual-range">
-          <input id="ratingMin" type="range" data-bound="ratingMin" data-i18n-aria="ratingMinAria" min="1" max="10" step="0.1" value="1" aria-label="Arvosana vähintään">
-          <input id="ratingMax" type="range" data-bound="ratingMax" data-i18n-aria="ratingMaxAria" min="1" max="10" step="0.1" value="10" aria-label="Arvosana enintään">
-        </div>
-      </div>
-    </div>
-  </section>
+  </details>
   <p id="status" class="status" role="status"></p>
   <div id="collection" class="game-grid"></div>
 </main>
 <footer>
   <p><span data-i18n="footerBefore">Kokoelma tallentuu tähän selaimeen. Pelitiedot:</span> <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a><span data-i18n="footerAfter">.</span></p>
 </footer>
+<div id="printRoot" class="print-root" aria-hidden="true"></div>
 <script src="qrcode.min.js"></script>
 <script src="i18n.js"></script>
+<script src="icons.js"></script>
 <script src="bgg.js"></script>
+<script src="print.js"></script>
+<script src="transfer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

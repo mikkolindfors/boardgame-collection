@@ -96,6 +96,105 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   renderCollection();
 });
 
+document.getElementById("printPdf").addEventListener("click", async () => {
+  const visible = games.filter(matchesFilters).sort(compareGames);
+  if (!visible.length) {
+    setStatus("printEmpty", true);
+    return;
+  }
+  setStatus("printPreparing");
+  try {
+    await printCollectionCards(visible);
+    setStatus("printHint");
+  } catch {
+    cleanupPrintRoot();
+    setStatus("printEmpty", true);
+  }
+});
+
+let importBusy = false;
+
+document.getElementById("exportJson").addEventListener("click", () => {
+  if (!games.length) {
+    setStatus("exportEmpty", true);
+    return;
+  }
+  exportAppJson(games);
+  setStatus("exportDone");
+});
+
+document.getElementById("exportBggCsv").addEventListener("click", () => {
+  if (!games.length) {
+    setStatus("exportEmpty", true);
+    return;
+  }
+  exportBggCsv(games);
+  setStatus("exportBggDone");
+});
+
+document.getElementById("importJson").addEventListener("change", async (event) => {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  if (importBusy) {
+    setStatus("importBusy", true);
+    return;
+  }
+  importBusy = true;
+  try {
+    const text = await readFileAsText(file);
+    const incoming = parseAppExport(text);
+    const merged = await mergeImportedGames(games, incoming);
+    games = merged.games;
+    saveGames();
+    renderCollection();
+    if (!merged.added && !merged.updated) setStatus("importNothing");
+    else setStatus("importJsonDone", false, { added: merged.added, updated: merged.updated });
+  } catch {
+    setStatus("importInvalid", true);
+  } finally {
+    importBusy = false;
+  }
+});
+
+document.getElementById("importBggCsv").addEventListener("change", async (event) => {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  if (importBusy) {
+    setStatus("importBusy", true);
+    return;
+  }
+  importBusy = true;
+  try {
+    const text = await readFileAsText(file);
+    const ids = parseBggCsvIds(text);
+    const existing = new Set(games.map((game) => String(game.id)));
+    const missing = ids.filter((id) => !existing.has(id));
+    if (!missing.length) {
+      setStatus("importNothing");
+      return;
+    }
+    setStatus("importBggStart", false, { count: missing.length });
+    const fetched = await fetchGamesByIds(missing, (current, total) => {
+      setStatus("importBggProgress", false, { current, total });
+    });
+    const merged = await mergeImportedGames(games, fetched);
+    games = merged.games;
+    saveGames();
+    renderCollection();
+    setStatus("importBggDone", false, { added: merged.added });
+  } catch (error) {
+    const key =
+      error?.message === "importMissingObjectId" ? "importMissingObjectId" : "importInvalid";
+    setStatus(key, true);
+  } finally {
+    importBusy = false;
+  }
+});
+
 searchInput.addEventListener("input", () => {
   window.clearTimeout(searchTimer);
   const query = searchInput.value.trim();
@@ -466,15 +565,27 @@ function gameCard(game) {
   title.textContent = game.name;
   titleRow.append(title);
   if (game.year) {
-    const year = document.createElement("span");
-    year.className = "year";
-    year.textContent = String(game.year);
+    const year = metaChip("year", String(game.year), "year");
     titleRow.append(year);
   }
 
   const rating = document.createElement("p");
   rating.className = "rating-line";
-  rating.textContent = ratingText(game);
+  const ratingBits = [];
+  if (game.rating != null) {
+    ratingBits.push(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
+  }
+  if (game.rank != null) {
+    ratingBits.push(metaChip("rank", formatInteger(game.rank), "rating-chip"));
+  }
+  if (ratingBits.length) {
+    ratingBits.forEach((bit, index) => {
+      if (index) rating.append(document.createTextNode(" "));
+      rating.append(bit);
+    });
+  } else {
+    rating.textContent = t("noRatingOrRank");
+  }
   if (game.usersRated) {
     rating.title = t("votesTitle", { count: formatInteger(game.usersRated) });
   }
@@ -482,39 +593,33 @@ function gameCard(game) {
   const facts = document.createElement("ul");
   facts.className = "facts";
   [
-    playerText(game),
-    playtimeText(game),
-    game.minAge ? t("ageLabel", { age: game.minAge }) : null,
-    game.weight != null ? t("weightLabel", { weight: formatDecimal(game.weight) }) : null,
+    factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers)),
+    factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime)),
+    factItem("age", game.minAge ? `${game.minAge}+` : null),
+    factItem("weight", game.weight != null ? formatDecimal(game.weight) : null),
   ]
     .filter(Boolean)
-    .forEach((text) => {
-      const item = document.createElement("li");
-      item.textContent = text;
-      facts.append(item);
-    });
+    .forEach((item) => facts.append(item));
 
   content.append(titleRow, rating);
   if (facts.childElementCount) content.append(facts);
   if (game.designers?.length) {
     const designers = document.createElement("p");
     designers.className = "designers";
-    designers.textContent = game.designers.join(", ");
+    designers.append(
+      iconEl("designer"),
+      document.createTextNode(game.designers.join(", "))
+    );
     content.append(designers);
   }
-  if (game.description) {
-    const description = document.createElement("p");
-    description.className = "description";
-    description.textContent = game.description;
-    content.append(description);
-  }
+  if (game.description) content.append(descriptionBlock(game.description));
   if (game.categories?.length) {
     const tags = document.createElement("div");
     tags.className = "tags";
     game.categories.forEach((category) => {
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.textContent = category;
+      tag.append(iconEl("category"), document.createTextNode(category));
       tags.append(tag);
     });
     content.append(tags);
@@ -545,6 +650,27 @@ function gameCard(game) {
   content.append(actions);
   card.append(coverLink, content);
   return card;
+}
+
+function descriptionBlock(text) {
+  const wrap = document.createElement("div");
+  wrap.className = "description-block";
+  const description = document.createElement("p");
+  description.className = "description";
+  description.textContent = text;
+  wrap.append(description);
+  if (text.length > 180) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "description-toggle";
+    toggle.textContent = t("showMore");
+    toggle.addEventListener("click", () => {
+      const open = wrap.classList.toggle("is-open");
+      toggle.textContent = open ? t("showLess") : t("showMore");
+    });
+    wrap.append(toggle);
+  }
+  return wrap;
 }
 
 function howtoQr(game) {
@@ -612,32 +738,6 @@ function fallbackMark(name, className) {
   mark.className = className;
   mark.textContent = (name || "?").slice(0, 1).toUpperCase();
   return mark;
-}
-
-function ratingText(game) {
-  const parts = [];
-  if (game.rating != null) {
-    parts.push(t("ratingLabel", { rating: formatDecimal(game.rating) }));
-  }
-  if (game.rank != null) {
-    parts.push(t("rankLabel", { rank: formatInteger(game.rank) }));
-  }
-  return parts.join(" · ") || t("noRatingOrRank");
-}
-
-function playerText(game) {
-  return rangeText(game.minPlayers, game.maxPlayers, t("playerOne"), t("playerMany"));
-}
-
-function playtimeText(game) {
-  return rangeText(game.minPlaytime, game.maxPlaytime, t("minutes"), t("minutes"));
-}
-
-function rangeText(min, max, singular, plural) {
-  if (min && max && min !== max) return `${min}–${max} ${plural}`;
-  const value = min || max;
-  if (!value) return null;
-  return `${value} ${value === 1 ? singular : plural}`;
 }
 
 function compareGames(a, b) {
