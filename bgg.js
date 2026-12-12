@@ -1,19 +1,23 @@
+const FETCH_TIMEOUT_MS = 12000;
 const BGG_PROXIES = [
-  (url) => `https://cors.tools/${url}`,
-  (url) => `https://proxy.cors.dev/${url}`,
+  (url) => `https://cors.tools/proxy?url=${encodeURIComponent(url)}`,
+  (url) => `https://proxy.cors.dev/?url=${encodeURIComponent(url)}`,
   (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
 ];
 
 async function fetchJson(url) {
   const errors = [];
   const controllers = BGG_PROXIES.map(() => new AbortController());
   const tasks = BGG_PROXIES.map(async (proxy, index) => {
-    const timer = window.setTimeout(() => controllers[index].abort(), 10000);
+    const timer = window.setTimeout(() => controllers[index].abort(), FETCH_TIMEOUT_MS);
     try {
-      const response = await fetch(proxy(url), { signal: controllers[index].signal });
+      const response = await fetch(proxy(url), {
+        signal: controllers[index].signal,
+        headers: { Accept: "application/json, text/plain, */*" },
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const text = await response.text();
-      const data = JSON.parse(text);
+      const data = parseProxyJson(await response.text());
       controllers.forEach((controller, i) => {
         if (i !== index) controller.abort();
       });
@@ -33,6 +37,24 @@ async function fetchJson(url) {
   }
 }
 
+function parseProxyJson(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed) throw new Error("emptyResponse");
+  if (trimmed.startsWith("<") || trimmed.startsWith("<!")) {
+    throw new Error("htmlInsteadOfJson");
+  }
+  const data = JSON.parse(trimmed);
+  if (data && typeof data === "object" && typeof data.contents === "string") {
+    const inner = data.contents.trim();
+    if (!inner || inner.startsWith("<")) throw new Error("htmlInsteadOfJson");
+    return JSON.parse(inner);
+  }
+  if (data && typeof data === "object" && data.error && !data.results && !data.items && !data.item) {
+    throw new Error(String(data.error.message || data.error || "proxyError"));
+  }
+  return data;
+}
+
 async function searchGames(query) {
   const trimmed = String(query || "").trim();
   if (!trimmed) return [];
@@ -42,19 +64,21 @@ async function searchGames(query) {
     searchRecommendGames(trimmed).catch(() => []),
   ]);
 
-  const merged = mergeSearchResults(bggResults, recommendResults);
-  await enrichSearchImages(merged);
-  return merged.slice(0, 8);
+  const merged = mergeSearchResults(bggResults, recommendResults).slice(0, 8);
+  await Promise.race([
+    enrichSearchImages(merged),
+    wait(2500),
+  ]);
+  return merged;
 }
 
 async function searchBggGames(query) {
   const url =
-    "https://boardgamegeek.com/geeksearch.php?" +
+    "https://boardgamegeek.com/search/boardgame?" +
     new URLSearchParams({
-      action: "search",
-      objecttype: "boardgame",
       q: query,
-      B1: "Go",
+      nosession: "1",
+      showcount: "20",
     });
   const data = await fetchJson(url);
   return (data.items || []).flatMap((item) => {
@@ -73,7 +97,9 @@ async function searchBggGames(query) {
 }
 
 async function searchRecommendGames(query) {
-  const url = `https://recommend.games/api/games/?search=${encodeURIComponent(query)}&limit=8`;
+  const url =
+    "https://recommend.games/api/games/?" +
+    new URLSearchParams({ search: query, limit: "8" });
   const data = await fetchJson(url);
   return (data.results || []).flatMap((item) => {
     if (!item.bgg_id || !item.name) return [];
@@ -116,6 +142,10 @@ async function enrichSearchImages(games) {
       }
     })
   );
+}
+
+function wait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 async function loadGame(id) {
