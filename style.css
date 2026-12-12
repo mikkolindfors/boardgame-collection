@@ -39,7 +39,42 @@ header {
   gap: 16px;
 }
 
-.header-top { justify-content: space-between; align-items: flex-end; }
+.header-top { justify-content: space-between; align-items: flex-end; gap: 20px; }
+
+.header-meta {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+
+.lang-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(30, 26, 22, 0.72);
+}
+
+.lang-btn {
+  min-width: 2.5rem;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.lang-btn.active,
+.lang-btn[aria-pressed="true"] {
+  background: rgba(226, 177, 90, 0.18);
+  color: var(--gold);
+}
 
 .eyebrow {
   margin: 0 0 6px;
@@ -87,7 +122,7 @@ h1 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -0.04em; }
   outline: none;
 }
 
-#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible {
+#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, .lang-btn:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
@@ -390,6 +425,7 @@ footer a { color: var(--gold); }
 
 @media (max-width: 720px) {
   .header-top, .toolbar, .sort-controls { display: grid; }
+  .header-meta { justify-items: start; }
   .count { justify-self: start; }
   #sortDir { width: 100%; }
 }

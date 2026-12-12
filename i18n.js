@@ -1,0 +1,214 @@
+const LANG_KEY = "bg-lang";
+
+const STRINGS = {
+  fi: {
+    documentTitle: "Lautapelikokoelma",
+    brand: "Lautapelikokoelma",
+    subtitle:
+      "Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.",
+    language: "Kieli",
+    searchLabel: "Hae lautapeliä",
+    searchPlaceholder: "Hae lautapeliä, esimerkiksi Wingspan",
+    sortLabel: "Lajittele",
+    sortAdded: "Lisäysajankohta",
+    sortName: "Nimi",
+    sortYear: "Julkaisuvuosi",
+    sortRating: "Arvosana",
+    sortRank: "BGG-sijoitus",
+    sortWeight: "Vaikeustaso",
+    sortPlayers: "Pelaajamäärä",
+    sortPlaytime: "Peliaika",
+    sortAsc: "Nouseva",
+    sortDesc: "Laskeva",
+    sortAscAria: "Lajittelusuunta nouseva",
+    sortDescAria: "Lajittelusuunta laskeva",
+    filtersTitle: "Rajaa kokoelmaa",
+    filtersAria: "Rajaa kokoelmaa",
+    clearFilters: "Tyhjennä rajaukset",
+    filterName: "Nimi",
+    filterNamePlaceholder: "Rajaa nimellä",
+    players: "Pelaajat",
+    playersHint:
+      "Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.",
+    playtimeLegend: "Peliaika, min",
+    weightLegend: "Vaikeustaso, 1–5",
+    yearLegend: "Julkaisuvuosi",
+    ratingLegend: "Arvosana",
+    rankLegend: "BGG-sijoitus",
+    playtimeMinAria: "Peliaika vähintään",
+    playtimeMaxAria: "Peliaika enintään",
+    weightMinAria: "Vaikeustaso vähintään",
+    weightMaxAria: "Vaikeustaso enintään",
+    yearMinAria: "Julkaisuvuosi vähintään",
+    yearMaxAria: "Julkaisuvuosi enintään",
+    ratingMinAria: "Arvosana vähintään",
+    ratingMaxAria: "Arvosana enintään",
+    rankMinAria: "Sijoitus vähintään",
+    rankMaxAria: "Sijoitus enintään",
+    boundMin: "min",
+    boundMax: "max",
+    footerBefore: "Kokoelma tallentuu tähän selaimeen. Pelitiedot:",
+    footerAfter: ".",
+    searching: "Haetaan…",
+    searchFailed: "Haku epäonnistui. Yritä hetken päästä uudelleen.",
+    noResults: "Ei tuloksia",
+    addToCollection: "lisää kokoelmaan",
+    alreadyInCollection: "{name} on jo kokoelmassa.",
+    fetchingGame: "Haetaan pelin {name} tiedot…",
+    addedToCollection: "{name} lisättiin kokoelmaan.",
+    removedFromCollection: "{name} poistettiin kokoelmasta.",
+    fetchGameFailed: "Pelin tietojen haku epäonnistui.",
+    gameNotFound: "Peliä ei löytynyt BoardGameGeekistä",
+    emptyCollection: "Kokoelma on tyhjä. Hae omistamasi peli yläpuolelta ja lisää se.",
+    noMatches: "Yksikään peli ei sovi rajauksiin.",
+    gameCountOne: "1 peli",
+    gameCountMany: "{count} peliä",
+    showingCount: "Näytetään {shown} / {total}",
+    ratingLabel: "Arvosana {rating}",
+    rankLabel: "sija {rank}",
+    noRatingOrRank: "Ei sijoitusta tai arvosanaa",
+    votesTitle: "{count} arviota",
+    ageLabel: "Ikä {age}+",
+    weightLabel: "Vaikeus {weight}",
+    playerOne: "pelaaja",
+    playerMany: "pelaajaa",
+    minutes: "min",
+    howto: "Näin pelataan",
+    howtoTitle: "{name}: näin pelataan",
+    howtoAria: "{name}, avaa how to play -video",
+    remove: "Poista",
+    coverAlt: "{name}, pelilaatikon kansi",
+  },
+  en: {
+    documentTitle: "Board game collection",
+    brand: "Board game collection",
+    subtitle:
+      "Search for a game you own and add it to your collection. Cover art and basic details come from BoardGameGeek.",
+    language: "Language",
+    searchLabel: "Search for a board game",
+    searchPlaceholder: "Search for a board game, for example Wingspan",
+    sortLabel: "Sort by",
+    sortAdded: "Date added",
+    sortName: "Name",
+    sortYear: "Year published",
+    sortRating: "Rating",
+    sortRank: "BGG rank",
+    sortWeight: "Complexity",
+    sortPlayers: "Player count",
+    sortPlaytime: "Play time",
+    sortAsc: "Ascending",
+    sortDesc: "Descending",
+    sortAscAria: "Sort direction ascending",
+    sortDescAria: "Sort direction descending",
+    filtersTitle: "Filter collection",
+    filtersAria: "Filter collection",
+    clearFilters: "Clear filters",
+    filterName: "Name",
+    filterNamePlaceholder: "Filter by name",
+    players: "Players",
+    playersHint:
+      "A game is shown if it fits the selected player count. Multiple selections show games that fit any of them.",
+    playtimeLegend: "Play time, min",
+    weightLegend: "Complexity, 1–5",
+    yearLegend: "Year published",
+    ratingLegend: "Rating",
+    rankLegend: "BGG rank",
+    playtimeMinAria: "Minimum play time",
+    playtimeMaxAria: "Maximum play time",
+    weightMinAria: "Minimum complexity",
+    weightMaxAria: "Maximum complexity",
+    yearMinAria: "Minimum year published",
+    yearMaxAria: "Maximum year published",
+    ratingMinAria: "Minimum rating",
+    ratingMaxAria: "Maximum rating",
+    rankMinAria: "Minimum rank",
+    rankMaxAria: "Maximum rank",
+    boundMin: "min",
+    boundMax: "max",
+    footerBefore: "Your collection is saved in this browser. Game data:",
+    footerAfter: ".",
+    searching: "Searching…",
+    searchFailed: "Search failed. Please try again in a moment.",
+    noResults: "No results",
+    addToCollection: "add to collection",
+    alreadyInCollection: "{name} is already in your collection.",
+    fetchingGame: "Fetching details for {name}…",
+    addedToCollection: "{name} was added to your collection.",
+    removedFromCollection: "{name} was removed from your collection.",
+    fetchGameFailed: "Could not fetch game details.",
+    gameNotFound: "Game not found on BoardGameGeek",
+    emptyCollection: "Your collection is empty. Search for a game you own above and add it.",
+    noMatches: "No games match the current filters.",
+    gameCountOne: "1 game",
+    gameCountMany: "{count} games",
+    showingCount: "Showing {shown} / {total}",
+    ratingLabel: "Rating {rating}",
+    rankLabel: "rank {rank}",
+    noRatingOrRank: "No rank or rating",
+    votesTitle: "{count} ratings",
+    ageLabel: "Age {age}+",
+    weightLabel: "Weight {weight}",
+    playerOne: "player",
+    playerMany: "players",
+    minutes: "min",
+    howto: "How to play",
+    howtoTitle: "{name}: how to play",
+    howtoAria: "{name}, open how to play video",
+    remove: "Remove",
+    coverAlt: "{name}, box cover",
+  },
+};
+
+let lang = loadLang();
+
+function loadLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "fi" || saved === "en") return saved;
+  return String(navigator.language || "").toLowerCase().startsWith("fi") ? "fi" : "en";
+}
+
+function getLang() {
+  return lang;
+}
+
+function localeTag() {
+  return lang === "fi" ? "fi-FI" : "en-US";
+}
+
+function t(key, vars = {}) {
+  const dictionary = STRINGS[lang] || STRINGS.fi;
+  const fallback = STRINGS.fi[key];
+  let text = dictionary[key] ?? fallback ?? key;
+  return text.replace(/\{(\w+)\}/g, (_, name) =>
+    vars[name] == null ? "" : String(vars[name])
+  );
+}
+
+function setLang(next) {
+  if (next !== "fi" && next !== "en") return;
+  lang = next;
+  localStorage.setItem(LANG_KEY, lang);
+  document.documentElement.lang = lang;
+  applyStaticTranslations();
+}
+
+function applyStaticTranslations() {
+  document.title = t("documentTitle");
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-option]").forEach((el) => {
+    el.textContent = t(el.dataset.i18nOption);
+  });
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.classList.toggle("active", active);
+  });
+}

@@ -48,10 +48,27 @@ let searchTimer = 0;
 let searchSerial = 0;
 
 sortKeyEl.value = sortKey;
+applyStaticTranslations();
 updateSortButton();
 syncFilterControls();
 renderCollection();
 backfillHowtoVideos();
+
+document.querySelector(".lang-switch").addEventListener("click", (event) => {
+  const button = event.target.closest(".lang-btn");
+  if (!button || button.dataset.lang === getLang()) return;
+  const previousStatus = statusEl.dataset.key;
+  const previousStatusVars = statusEl.dataset.vars ? JSON.parse(statusEl.dataset.vars) : {};
+  const previousError = statusEl.classList.contains("error");
+  setLang(button.dataset.lang);
+  updateSortButton();
+  if (previousStatus) setStatus(previousStatus, previousError, previousStatusVars);
+  if (!suggestions.hidden) {
+    if (results.length) renderSuggestions();
+    else if (searchInput.value.trim().length >= 2) showSuggestionMessage(t("searching"));
+  }
+  renderCollection();
+});
 
 document.querySelector(".filters").addEventListener("input", (event) => {
   const bound = event.target.dataset.bound;
@@ -130,7 +147,7 @@ sortDirBtn.addEventListener("click", () => {
 
 async function runSearch(query) {
   const serial = ++searchSerial;
-  showSuggestionMessage("Haetaan…");
+  showSuggestionMessage(t("searching"));
   try {
     const ownedIds = new Set(games.map((game) => String(game.id)));
     results = (await searchGames(query)).filter((game) => !ownedIds.has(String(game.id)));
@@ -139,7 +156,7 @@ async function runSearch(query) {
     renderSuggestions();
   } catch {
     if (serial !== searchSerial) return;
-    showSuggestionMessage("Haku epäonnistui. Yritä hetken päästä uudelleen.");
+    showSuggestionMessage(t("searchFailed"));
   }
 }
 
@@ -148,7 +165,7 @@ function renderSuggestions() {
   searchInput.setAttribute("aria-expanded", "true");
   suggestions.hidden = false;
   if (!results.length) {
-    showSuggestionMessage("Ei tuloksia");
+    showSuggestionMessage(t("noResults"));
     return;
   }
   results.forEach((game, index) => {
@@ -172,7 +189,7 @@ function suggestionCopy(game) {
   name.textContent = game.name;
   const meta = document.createElement("span");
   meta.className = "suggestion-year";
-  meta.textContent = [game.year, "lisää kokoelmaan"].filter(Boolean).join(" · ");
+  meta.textContent = [game.year, t("addToCollection")].filter(Boolean).join(" · ");
   copy.append(name, meta);
   return copy;
 }
@@ -219,18 +236,20 @@ async function addGame(hit) {
   hideSuggestions();
   searchInput.value = "";
   if (games.some((game) => game.id === id)) {
-    setStatus(`${hit.name} on jo kokoelmassa.`);
+    setStatus("alreadyInCollection", false, { name: hit.name });
     return;
   }
-  setStatus(`Haetaan pelin ${hit.name} tiedot…`);
+  setStatus("fetchingGame", false, { name: hit.name });
   try {
     const game = await loadGame(id);
     games.push({ ...game, id, addedAt: Date.now() });
     saveGames();
     renderCollection();
-    setStatus(`${game.name} lisättiin kokoelmaan.`);
+    setStatus("addedToCollection", false, { name: game.name });
   } catch (error) {
-    setStatus(error.message || "Pelin tietojen haku epäonnistui.", true);
+    const key =
+      error?.message && STRINGS.fi[error.message] ? error.message : "fetchGameFailed";
+    setStatus(key, true);
   }
 }
 
@@ -241,14 +260,14 @@ function renderCollection() {
   if (!games.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.textContent = "Kokoelma on tyhjä. Hae omistamasi peli yläpuolelta ja lisää se.";
+    empty.textContent = t("emptyCollection");
     collection.append(empty);
     return;
   }
   if (!visible.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.textContent = "Yksikään peli ei sovi rajauksiin.";
+    empty.textContent = t("noMatches");
     collection.append(empty);
     return;
   }
@@ -256,14 +275,15 @@ function renderCollection() {
 }
 
 function countText(shown, total) {
-  const totalLabel = total === 1 ? "1 peli" : `${total} peliä`;
+  const totalLabel =
+    total === 1 ? t("gameCountOne") : t("gameCountMany", { count: total });
   if (shown === total) return totalLabel;
-  return `Näytetään ${shown} / ${totalLabel}`;
+  return t("showingCount", { shown, total: totalLabel });
 }
 
 function matchesFilters(game) {
-  const query = filters.name.trim().toLocaleLowerCase("fi");
-  if (query && !(game.name || "").toLocaleLowerCase("fi").includes(query)) return false;
+  const query = filters.name.trim().toLocaleLowerCase(localeTag());
+  if (query && !(game.name || "").toLocaleLowerCase(localeTag()).includes(query)) return false;
   if (!matchesPlayerFilter(game)) return false;
   if (!overlapsBounds(game.minPlaytime, game.maxPlaytime, filters.playtimeMin, filters.playtimeMax)) {
     return false;
@@ -395,7 +415,7 @@ function gameCard(game) {
   rating.className = "rating-line";
   rating.textContent = ratingText(game);
   if (game.usersRated) {
-    rating.title = `${formatInteger(game.usersRated)} arviota`;
+    rating.title = t("votesTitle", { count: formatInteger(game.usersRated) });
   }
 
   const facts = document.createElement("ul");
@@ -403,8 +423,8 @@ function gameCard(game) {
   [
     playerText(game),
     playtimeText(game),
-    game.minAge ? `Ikä ${game.minAge}+` : null,
-    game.weight != null ? `Vaikeus ${formatDecimal(game.weight)}` : null,
+    game.minAge ? t("ageLabel", { age: game.minAge }) : null,
+    game.weight != null ? t("weightLabel", { weight: formatDecimal(game.weight) }) : null,
   ]
     .filter(Boolean)
     .forEach((text) => {
@@ -453,12 +473,12 @@ function gameCard(game) {
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "remove-btn";
-  remove.textContent = "Poista";
+  remove.textContent = t("remove");
   remove.addEventListener("click", () => {
     games = games.filter((item) => item.id !== game.id);
     saveGames();
     renderCollection();
-    setStatus(`${game.name} poistettiin kokoelmasta.`);
+    setStatus("removedFromCollection", false, { name: game.name });
   });
   actions.append(link, remove);
   content.append(actions);
@@ -472,14 +492,14 @@ function howtoQr(game) {
   wrap.className = "howto";
   const label = document.createElement("span");
   label.className = "howto-label";
-  label.textContent = "Näin pelataan";
+  label.textContent = t("howto");
   const link = document.createElement("a");
   link.className = "howto-qr";
   link.href = game.howtoVideo;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.title = `${game.name}: näin pelataan`;
-  link.setAttribute("aria-label", `${game.name}, avaa how to play -video`);
+  link.title = t("howtoTitle", { name: game.name });
+  link.setAttribute("aria-label", t("howtoAria", { name: game.name }));
   wrap.append(label, link);
   try {
     new QRCode(link, {
@@ -517,7 +537,7 @@ function coverImage(game) {
   if (!src) return fallbackMark(game.name, "cover-fallback");
   const image = document.createElement("img");
   image.className = "cover";
-  image.alt = `${game.name}, pelilaatikon kansi`;
+  image.alt = t("coverAlt", { name: game.name });
   image.src = src;
   image.referrerPolicy = "no-referrer";
   image.addEventListener("error", () => {
@@ -535,17 +555,21 @@ function fallbackMark(name, className) {
 
 function ratingText(game) {
   const parts = [];
-  if (game.rating != null) parts.push(`Arvosana ${formatDecimal(game.rating)}`);
-  if (game.rank != null) parts.push(`sija ${formatInteger(game.rank)}`);
-  return parts.join(" · ") || "Ei sijoitusta tai arvosanaa";
+  if (game.rating != null) {
+    parts.push(t("ratingLabel", { rating: formatDecimal(game.rating) }));
+  }
+  if (game.rank != null) {
+    parts.push(t("rankLabel", { rank: formatInteger(game.rank) }));
+  }
+  return parts.join(" · ") || t("noRatingOrRank");
 }
 
 function playerText(game) {
-  return rangeText(game.minPlayers, game.maxPlayers, "pelaaja", "pelaajaa");
+  return rangeText(game.minPlayers, game.maxPlayers, t("playerOne"), t("playerMany"));
 }
 
 function playtimeText(game) {
-  return rangeText(game.minPlaytime, game.maxPlaytime, "min", "min");
+  return rangeText(game.minPlaytime, game.maxPlaytime, t("minutes"), t("minutes"));
 }
 
 function rangeText(min, max, singular, plural) {
@@ -565,7 +589,7 @@ function compareGames(a, b) {
   if (rightMissing) return -1;
   const result =
     sortKey === "name"
-      ? String(left).localeCompare(String(right), "fi", { sensitivity: "base" })
+      ? String(left).localeCompare(String(right), localeTag(), { sensitivity: "base" })
       : left - right;
   return sortDir === "asc" ? result : -result;
 }
@@ -595,14 +619,18 @@ function updateSortButton() {
   const nameSort = sortKey === "name";
   sortDirBtn.textContent = nameSort
     ? sortDir === "asc"
-      ? "A–Ö"
-      : "Ö–A"
+      ? getLang() === "fi"
+        ? "A–Ö"
+        : "A–Z"
+      : getLang() === "fi"
+        ? "Ö–A"
+        : "Z–A"
     : sortDir === "asc"
-      ? "Nouseva"
-      : "Laskeva";
+      ? t("sortAsc")
+      : t("sortDesc");
   sortDirBtn.setAttribute(
     "aria-label",
-    sortDir === "asc" ? "Lajittelusuunta nouseva" : "Lajittelusuunta laskeva"
+    sortDir === "asc" ? t("sortAscAria") : t("sortDescAria")
   );
 }
 
@@ -629,18 +657,20 @@ function saveGames() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
 }
 
-function setStatus(message, isError = false) {
-  statusEl.textContent = message;
+function setStatus(key, isError = false, vars = {}) {
+  statusEl.dataset.key = key || "";
+  statusEl.dataset.vars = JSON.stringify(vars || {});
+  statusEl.textContent = key ? t(key, vars) : "";
   statusEl.classList.toggle("error", isError);
 }
 
 function formatDecimal(value) {
-  return new Intl.NumberFormat("fi-FI", {
+  return new Intl.NumberFormat(localeTag(), {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(value);
 }
 
 function formatInteger(value) {
-  return new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }).format(value);
 }

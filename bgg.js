@@ -18,7 +18,7 @@ async function fetchJson(url) {
       lastError = error;
     }
   }
-  throw lastError || new Error("Tietojen haku epäonnistui");
+  throw lastError || new Error("fetchGameFailed");
 }
 
 async function searchGames(query) {
@@ -62,7 +62,7 @@ async function loadGeekdoGame(id) {
   ]);
   const item = thing.item || {};
   if (String(item.objectid || "") !== String(id) || !item.name) {
-    throw new Error("Peliä ei löytynyt BoardGameGeekistä");
+    throw new Error("gameNotFound");
   }
   const statsItem = statsPayload.item || {};
   const stats = statsItem.stats || {};
@@ -96,7 +96,7 @@ async function loadRecommendGame(id) {
     fetchJson(`https://recommend.games/api/games/${encodeURIComponent(id)}/`),
     loadHowtoVideoForGame(id).catch(() => null),
   ]);
-  if (!item || !item.name) throw new Error("Peliä ei löytynyt");
+  if (!item || !item.name) throw new Error("gameNotFound");
   return {
     id: String(item.bgg_id || id),
     name: item.name,

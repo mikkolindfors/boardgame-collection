@@ -11,28 +11,34 @@
   <div class="header-top">
     <div>
       <p class="eyebrow">BoardGameGeek</p>
-      <h1>Lautapelikokoelma</h1>
-      <p class="subtitle">Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.</p>
+      <h1 data-i18n="brand">Lautapelikokoelma</h1>
+      <p class="subtitle" data-i18n="subtitle">Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.</p>
     </div>
-    <p id="count" class="count"></p>
+    <div class="header-meta">
+      <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
+        <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <p id="count" class="count"></p>
+    </div>
   </div>
   <div class="toolbar">
     <div class="search-wrapper">
-      <label class="sr-only" for="searchInput">Hae lautapeliä</label>
-      <input id="searchInput" type="text" placeholder="Hae lautapeliä, esimerkiksi Wingspan" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+      <label class="sr-only" for="searchInput" data-i18n="searchLabel">Hae lautapeliä</label>
+      <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Hae lautapeliä, esimerkiksi Wingspan" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
       <div id="suggestions" class="suggestions" role="listbox" hidden></div>
     </div>
     <div class="sort-controls">
-      <label for="sortKey">Lajittele
+      <label for="sortKey"><span data-i18n="sortLabel">Lajittele</span>
         <select id="sortKey">
-          <option value="added">Lisäysajankohta</option>
-          <option value="name">Nimi</option>
-          <option value="year">Julkaisuvuosi</option>
-          <option value="rating">Arvosana</option>
-          <option value="rank">BGG-sijoitus</option>
-          <option value="weight">Vaikeustaso</option>
-          <option value="players">Pelaajamäärä</option>
-          <option value="playtime">Peliaika</option>
+          <option value="added" data-i18n-option="sortAdded">Lisäysajankohta</option>
+          <option value="name" data-i18n-option="sortName">Nimi</option>
+          <option value="year" data-i18n-option="sortYear">Julkaisuvuosi</option>
+          <option value="rating" data-i18n-option="sortRating">Arvosana</option>
+          <option value="rank" data-i18n-option="sortRank">BGG-sijoitus</option>
+          <option value="weight" data-i18n-option="sortWeight">Vaikeustaso</option>
+          <option value="players" data-i18n-option="sortPlayers">Pelaajamäärä</option>
+          <option value="playtime" data-i18n-option="sortPlaytime">Peliaika</option>
         </select>
       </label>
       <button id="sortDir" type="button">Laskeva</button>
@@ -40,16 +46,16 @@
   </div>
 </header>
 <main>
-  <section class="filters" aria-label="Rajaa kokoelmaa">
+  <section class="filters" data-i18n-aria="filtersAria" aria-label="Rajaa kokoelmaa">
     <div class="filters-head">
-      <h2>Rajaa kokoelmaa</h2>
-      <button id="clearFilters" type="button">Tyhjennä rajaukset</button>
+      <h2 data-i18n="filtersTitle">Rajaa kokoelmaa</h2>
+      <button id="clearFilters" type="button" data-i18n="clearFilters">Tyhjennä rajaukset</button>
     </div>
-    <label class="filter-field">Nimi
-      <input id="filterName" class="filter-input" data-bound="name" type="search" placeholder="Rajaa nimellä" autocomplete="off">
+    <label class="filter-field"><span data-i18n="filterName">Nimi</span>
+      <input id="filterName" class="filter-input" data-bound="name" type="search" data-i18n-placeholder="filterNamePlaceholder" placeholder="Rajaa nimellä" autocomplete="off">
     </label>
     <div class="filter-group">
-      <span id="playersLabel">Pelaajat</span>
+      <span id="playersLabel" data-i18n="players">Pelaajat</span>
       <div class="chips" role="group" aria-labelledby="playersLabel">
         <button type="button" class="chip" data-group="players" data-id="1" aria-pressed="false">1</button>
         <button type="button" class="chip" data-group="players" data-id="2" aria-pressed="false">2</button>
@@ -57,47 +63,47 @@
         <button type="button" class="chip" data-group="players" data-id="5-6" aria-pressed="false">5–6</button>
         <button type="button" class="chip" data-group="players" data-id="7+" aria-pressed="false">7+</button>
       </div>
-      <p class="hint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
+      <p class="hint" data-i18n="playersHint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
     </div>
     <div class="range-grid">
       <fieldset>
-        <legend>Peliaika, min</legend>
+        <legend data-i18n="playtimeLegend">Peliaika, min</legend>
         <div class="range-inputs">
-          <input id="playtimeMin" class="filter-input" data-bound="playtimeMin" type="text" inputmode="numeric" placeholder="min" aria-label="Peliaika vähintään">
+          <input id="playtimeMin" class="filter-input" data-bound="playtimeMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="playtimeMinAria" placeholder="min" aria-label="Peliaika vähintään">
           <span aria-hidden="true">–</span>
-          <input id="playtimeMax" class="filter-input" data-bound="playtimeMax" type="text" inputmode="numeric" placeholder="max" aria-label="Peliaika enintään">
+          <input id="playtimeMax" class="filter-input" data-bound="playtimeMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="playtimeMaxAria" placeholder="max" aria-label="Peliaika enintään">
         </div>
       </fieldset>
       <fieldset>
-        <legend>Vaikeustaso, 1–5</legend>
+        <legend data-i18n="weightLegend">Vaikeustaso, 1–5</legend>
         <div class="range-inputs">
-          <input id="weightMin" class="filter-input" data-bound="weightMin" type="text" inputmode="decimal" placeholder="min" aria-label="Vaikeustaso vähintään">
+          <input id="weightMin" class="filter-input" data-bound="weightMin" type="text" inputmode="decimal" data-i18n-placeholder="boundMin" data-i18n-aria="weightMinAria" placeholder="min" aria-label="Vaikeustaso vähintään">
           <span aria-hidden="true">–</span>
-          <input id="weightMax" class="filter-input" data-bound="weightMax" type="text" inputmode="decimal" placeholder="max" aria-label="Vaikeustaso enintään">
+          <input id="weightMax" class="filter-input" data-bound="weightMax" type="text" inputmode="decimal" data-i18n-placeholder="boundMax" data-i18n-aria="weightMaxAria" placeholder="max" aria-label="Vaikeustaso enintään">
         </div>
       </fieldset>
       <fieldset>
-        <legend>Julkaisuvuosi</legend>
+        <legend data-i18n="yearLegend">Julkaisuvuosi</legend>
         <div class="range-inputs">
-          <input id="yearMin" class="filter-input" data-bound="yearMin" type="text" inputmode="numeric" placeholder="min" aria-label="Julkaisuvuosi vähintään">
+          <input id="yearMin" class="filter-input" data-bound="yearMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="yearMinAria" placeholder="min" aria-label="Julkaisuvuosi vähintään">
           <span aria-hidden="true">–</span>
-          <input id="yearMax" class="filter-input" data-bound="yearMax" type="text" inputmode="numeric" placeholder="max" aria-label="Julkaisuvuosi enintään">
+          <input id="yearMax" class="filter-input" data-bound="yearMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="yearMaxAria" placeholder="max" aria-label="Julkaisuvuosi enintään">
         </div>
       </fieldset>
       <fieldset>
-        <legend>Arvosana</legend>
+        <legend data-i18n="ratingLegend">Arvosana</legend>
         <div class="range-inputs">
-          <input id="ratingMin" class="filter-input" data-bound="ratingMin" type="text" inputmode="decimal" placeholder="min" aria-label="Arvosana vähintään">
+          <input id="ratingMin" class="filter-input" data-bound="ratingMin" type="text" inputmode="decimal" data-i18n-placeholder="boundMin" data-i18n-aria="ratingMinAria" placeholder="min" aria-label="Arvosana vähintään">
           <span aria-hidden="true">–</span>
-          <input id="ratingMax" class="filter-input" data-bound="ratingMax" type="text" inputmode="decimal" placeholder="max" aria-label="Arvosana enintään">
+          <input id="ratingMax" class="filter-input" data-bound="ratingMax" type="text" inputmode="decimal" data-i18n-placeholder="boundMax" data-i18n-aria="ratingMaxAria" placeholder="max" aria-label="Arvosana enintään">
         </div>
       </fieldset>
       <fieldset>
-        <legend>BGG-sijoitus</legend>
+        <legend data-i18n="rankLegend">BGG-sijoitus</legend>
         <div class="range-inputs">
-          <input id="rankMin" class="filter-input" data-bound="rankMin" type="text" inputmode="numeric" placeholder="min" aria-label="Sijoitus vähintään">
+          <input id="rankMin" class="filter-input" data-bound="rankMin" type="text" inputmode="numeric" data-i18n-placeholder="boundMin" data-i18n-aria="rankMinAria" placeholder="min" aria-label="Sijoitus vähintään">
           <span aria-hidden="true">–</span>
-          <input id="rankMax" class="filter-input" data-bound="rankMax" type="text" inputmode="numeric" placeholder="max" aria-label="Sijoitus enintään">
+          <input id="rankMax" class="filter-input" data-bound="rankMax" type="text" inputmode="numeric" data-i18n-placeholder="boundMax" data-i18n-aria="rankMaxAria" placeholder="max" aria-label="Sijoitus enintään">
         </div>
       </fieldset>
     </div>
@@ -106,9 +112,10 @@
   <div id="collection" class="game-grid"></div>
 </main>
 <footer>
-  <p>Kokoelma tallentuu tähän selaimeen. Pelitiedot: <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a>.</p>
+  <p><span data-i18n="footerBefore">Kokoelma tallentuu tähän selaimeen. Pelitiedot:</span> <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a><span data-i18n="footerAfter">.</span></p>
 </footer>
 <script src="qrcode.min.js"></script>
+<script src="i18n.js"></script>
 <script src="bgg.js"></script>
 <script src="app.js"></script>
 </body>
