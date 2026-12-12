@@ -8,13 +8,44 @@
 </head>
 <body>
 <header>
-<h1>🎲 Lautapelikokoelma</h1>
-<div class="search-wrapper">
-<input id="searchInput" type="text" placeholder="Hae lautapeliä..." autocomplete="off">
-<div id="suggestions"></div>
-</div>
+  <div class="header-top">
+    <div>
+      <p class="eyebrow">BoardGameGeek</p>
+      <h1>Lautapelikokoelma</h1>
+      <p class="subtitle">Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.</p>
+    </div>
+    <p id="count" class="count"></p>
+  </div>
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <label class="sr-only" for="searchInput">Hae lautapeliä</label>
+      <input id="searchInput" type="text" placeholder="Hae lautapeliä, esimerkiksi Wingspan" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+      <div id="suggestions" class="suggestions" role="listbox" hidden></div>
+    </div>
+    <div class="sort-controls">
+      <label for="sortKey">Lajittele
+        <select id="sortKey">
+          <option value="added">Lisäysajankohta</option>
+          <option value="name">Nimi</option>
+          <option value="year">Julkaisuvuosi</option>
+          <option value="rating">Arvosana</option>
+          <option value="rank">BGG-sijoitus</option>
+          <option value="weight">Vaikeustaso</option>
+          <option value="players">Pelaajamäärä</option>
+          <option value="playtime">Peliaika</option>
+        </select>
+      </label>
+      <button id="sortDir" type="button">Laskeva</button>
+    </div>
+  </div>
 </header>
-<main><div id="collection" class="game-grid"></div></main>
+<main>
+  <p id="status" class="status" role="status"></p>
+  <div id="collection" class="game-grid"></div>
+</main>
+<footer>
+  <p>Kokoelma tallentuu tähän selaimeen. Pelitiedot: <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a>.</p>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>
