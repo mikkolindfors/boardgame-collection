@@ -100,6 +100,10 @@ function parseAppExport(text) {
     .map((game) => ({
       ...game,
       id: String(game.id),
+      forSale: Boolean(game.forSale),
+      isExpansion:
+        Boolean(game.isExpansion) ||
+        String(game.url || "").includes("/boardgameexpansion/"),
       addedAt: game.addedAt || Date.now(),
     }));
 }
@@ -123,17 +127,21 @@ function parseBggCsvIds(text) {
   return ids;
 }
 
-async function mergeImportedGames(existing, incoming) {
+async function mergeImportedGames(existing, incoming, { keepLocalSale = false } = {}) {
   const byId = new Map(existing.map((game) => [String(game.id), game]));
   let added = 0;
   let updated = 0;
   for (const game of incoming) {
     const id = String(game.id);
     if (byId.has(id)) {
-      byId.set(id, { ...byId.get(id), ...game, id });
+      const prev = byId.get(id);
+      const next = { ...prev, ...game, id };
+      if (keepLocalSale) next.forSale = Boolean(prev.forSale);
+      else next.forSale = Boolean(game.forSale);
+      byId.set(id, next);
       updated += 1;
     } else {
-      byId.set(id, game);
+      byId.set(id, { ...game, forSale: Boolean(game.forSale) });
       added += 1;
     }
   }
@@ -151,7 +159,7 @@ async function fetchGamesByIds(ids, onProgress) {
     onProgress?.(i + 1, ids.length, id);
     try {
       const game = await loadGame(id);
-      fetched.push({ ...game, id: String(id), addedAt: Date.now() });
+      fetched.push({ ...game, id: String(id), forSale: false, addedAt: Date.now() });
     } catch {
       /* skip failed ids */
     }

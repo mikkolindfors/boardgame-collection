@@ -73,6 +73,22 @@
         </div>
         <p class="hint" data-i18n="playersHint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
       </div>
+      <div class="filter-group">
+        <span id="visibilityLabel" data-i18n="visibilityLabel">Näkyvyys</span>
+        <div class="chips" role="group" aria-labelledby="visibilityLabel">
+          <button type="button" class="chip" data-group="hideExpansions" data-id="on" aria-pressed="true" data-i18n="hideExpansions">Piilota lisäosat</button>
+        </div>
+        <p class="hint" data-i18n="hideExpansionsHint">Kun valittuna, BGG-lisäosat eivät näy listalla.</p>
+      </div>
+      <div class="filter-group">
+        <span id="saleFilterLabel" data-i18n="saleFilterLabel">Myynti</span>
+        <div class="chips" role="group" aria-labelledby="saleFilterLabel">
+          <button type="button" class="chip" data-group="sale" data-id="hide" aria-pressed="true" data-i18n="saleHide">Piilota myynnissä</button>
+          <button type="button" class="chip" data-group="sale" data-id="all" aria-pressed="false" data-i18n="saleAll">Näytä kaikki</button>
+          <button type="button" class="chip" data-group="sale" data-id="only" aria-pressed="false" data-i18n="saleOnly">Vain myynnissä</button>
+        </div>
+        <p class="hint" data-i18n="saleFilterHint">Myynnissä-merkityt piilotetaan oletuksena. Voit myös listata vain myynnissä olevat.</p>
+      </div>
       <div class="slider-grid">
         <div class="slider-group" data-slider="playtime">
           <div class="slider-head">

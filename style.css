@@ -146,7 +146,7 @@ h1, h2, p { margin: 0; }
   outline: none;
 }
 
-#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .description-toggle:focus-visible {
+#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .description-toggle:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
@@ -372,7 +372,20 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
   font-size: 0.75rem;
 }
 
-.card-actions { justify-content: space-between; align-items: center; margin-top: auto; }
+.card-actions {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: auto;
+}
+
+.card-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
 
 .howto {
   display: grid;
@@ -408,16 +421,48 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
   height: 104px !important;
 }
 
-.bgg-link, .remove-btn {
+.bgg-link, .remove-btn, .sale-btn {
   padding: 8px 2px;
   border: 0;
   background: transparent;
   cursor: pointer;
   text-decoration: none;
+  font: inherit;
 }
 
 .bgg-link { color: var(--gold); }
+.sale-btn { color: var(--muted); }
+.sale-btn[aria-pressed="true"] { color: var(--gold); }
 .remove-btn { color: var(--danger); }
+
+.status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.expansion-badge {
+  color: #d7c2ff;
+  background: rgba(150, 120, 230, 0.14);
+  border: 1px solid rgba(150, 120, 230, 0.35);
+}
+
+.sale-badge {
+  color: #f0d7a4;
+  background: rgba(226, 177, 90, 0.16);
+  border: 1px solid rgba(226, 177, 90, 0.4);
+}
+
+.game-card.is-for-sale {
+  border-color: rgba(226, 177, 90, 0.45);
+}
 
 .panel {
   margin-bottom: 8px;

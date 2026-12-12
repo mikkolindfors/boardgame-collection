@@ -7,7 +7,8 @@ const sortKeyEl = document.getElementById("sortKey");
 const sortDirBtn = document.getElementById("sortDir");
 
 const STORAGE_KEY = "boardgames";
-const FILTERS_KEY = "bg-filters-v2";
+const FILTERS_KEY = "bg-filters-v3";
+const SALE_FILTERS = ["hide", "all", "only"];
 const PLAYER_RANGES = {
   "1": [1, 1],
   "2": [2, 2],
@@ -47,6 +48,7 @@ updateSortButton();
 syncFilterControls();
 renderCollection();
 backfillHowtoVideos();
+backfillExpansionFlags();
 
 document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const button = event.target.closest(".lang-btn");
@@ -80,11 +82,20 @@ document.querySelector(".filters").addEventListener("input", (event) => {
 document.querySelector(".filters").addEventListener("click", (event) => {
   const chip = event.target.closest(".chip");
   if (!chip) return;
-  const selected = new Set(filters.players);
-  if (selected.has(chip.dataset.id)) selected.delete(chip.dataset.id);
-  else selected.add(chip.dataset.id);
-  filters.players = [...selected];
-  chip.setAttribute("aria-pressed", selected.has(chip.dataset.id) ? "true" : "false");
+  const group = chip.dataset.group;
+  if (group === "players") {
+    const selected = new Set(filters.players);
+    if (selected.has(chip.dataset.id)) selected.delete(chip.dataset.id);
+    else selected.add(chip.dataset.id);
+    filters.players = [...selected];
+  } else if (group === "hideExpansions") {
+    filters.hideExpansions = !filters.hideExpansions;
+  } else if (group === "sale" && SALE_FILTERS.includes(chip.dataset.id)) {
+    filters.sale = chip.dataset.id;
+  } else {
+    return;
+  }
+  syncChipStates();
   persistFilters();
   renderCollection();
 });
@@ -181,7 +192,7 @@ document.getElementById("importBggCsv").addEventListener("change", async (event)
     const fetched = await fetchGamesByIds(missing, (current, total) => {
       setStatus("importBggProgress", false, { current, total });
     });
-    const merged = await mergeImportedGames(games, fetched);
+    const merged = await mergeImportedGames(games, fetched, { keepLocalSale: true });
     games = merged.games;
     saveGames();
     renderCollection();
@@ -340,7 +351,7 @@ async function addGame(hit) {
   setStatus("fetchingGame", false, { name: hit.name });
   try {
     const game = await loadGame(id);
-    games.push({ ...game, id, addedAt: Date.now() });
+    games.push({ ...game, id, forSale: false, addedAt: Date.now() });
     saveGames();
     renderCollection();
     setStatus("addedToCollection", false, { name: game.name });
@@ -382,6 +393,9 @@ function countText(shown, total) {
 function matchesFilters(game) {
   const query = filters.name.trim().toLocaleLowerCase(localeTag());
   if (query && !(game.name || "").toLocaleLowerCase(localeTag()).includes(query)) return false;
+  if (filters.hideExpansions && game.isExpansion) return false;
+  if (filters.sale === "hide" && game.forSale) return false;
+  if (filters.sale === "only" && !game.forSale) return false;
   if (!matchesPlayerFilter(game)) return false;
   if (
     !isFullSlider("playtime") &&
@@ -447,7 +461,12 @@ function parseBound(value) {
 }
 
 function defaultFilters() {
-  const next = { name: "", players: [] };
+  const next = {
+    name: "",
+    players: [],
+    hideExpansions: true,
+    sale: "hide",
+  };
   for (const [key, spec] of Object.entries(SLIDERS)) {
     next[`${key}Min`] = String(spec.min);
     next[`${key}Max`] = String(spec.max);
@@ -463,6 +482,8 @@ function loadFilters() {
     if (Array.isArray(saved.players)) {
       next.players = saved.players.filter((id) => PLAYER_RANGES[id]);
     }
+    if (typeof saved.hideExpansions === "boolean") next.hideExpansions = saved.hideExpansions;
+    if (SALE_FILTERS.includes(saved.sale)) next.sale = saved.sale;
     for (const [key, spec] of Object.entries(SLIDERS)) {
       next[`${key}Min`] = clampSaved(saved[`${key}Min`], spec.min, spec);
       next[`${key}Max`] = clampSaved(saved[`${key}Max`], spec.max, spec);
@@ -490,15 +511,24 @@ function persistFilters() {
 
 function syncFilterControls() {
   document.getElementById("filterName").value = filters.name;
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.setAttribute("aria-pressed", filters.players.includes(chip.dataset.id) ? "true" : "false");
-  });
+  syncChipStates();
   for (const key of SLIDER_FIELDS) {
     const input = document.getElementById(key);
     if (input) input.value = filters[key];
   }
   for (const key of Object.keys(SLIDERS)) clampSliderPair(key);
   updateSliderLabels();
+}
+
+function syncChipStates() {
+  document.querySelectorAll(".chip").forEach((chip) => {
+    const group = chip.dataset.group;
+    let pressed = false;
+    if (group === "players") pressed = filters.players.includes(chip.dataset.id);
+    else if (group === "hideExpansions") pressed = Boolean(filters.hideExpansions);
+    else if (group === "sale") pressed = filters.sale === chip.dataset.id;
+    chip.setAttribute("aria-pressed", pressed ? "true" : "false");
+  });
 }
 
 function clampSliderPair(key) {
@@ -548,6 +578,8 @@ function formatSliderValue(value, decimals) {
 function gameCard(game) {
   const card = document.createElement("article");
   card.className = "game-card";
+  if (game.forSale) card.classList.add("is-for-sale");
+  if (game.isExpansion) card.classList.add("is-expansion");
 
   const coverLink = document.createElement("a");
   coverLink.className = "cover-link";
@@ -567,6 +599,21 @@ function gameCard(game) {
   if (game.year) {
     const year = metaChip("year", String(game.year), "year");
     titleRow.append(year);
+  }
+
+  const badges = document.createElement("div");
+  badges.className = "status-badges";
+  if (game.isExpansion) {
+    const expansion = document.createElement("span");
+    expansion.className = "status-badge expansion-badge";
+    expansion.textContent = t("expansionBadge");
+    badges.append(expansion);
+  }
+  if (game.forSale) {
+    const sale = document.createElement("span");
+    sale.className = "status-badge sale-badge";
+    sale.textContent = t("forSaleOn");
+    badges.append(sale);
   }
 
   const rating = document.createElement("p");
@@ -601,7 +648,9 @@ function gameCard(game) {
     .filter(Boolean)
     .forEach((item) => facts.append(item));
 
-  content.append(titleRow, rating);
+  content.append(titleRow);
+  if (badges.childElementCount) content.append(badges);
+  content.append(rating);
   if (facts.childElementCount) content.append(facts);
   if (game.designers?.length) {
     const designers = document.createElement("p");
@@ -636,6 +685,17 @@ function gameCard(game) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = "BoardGameGeek";
+  const saleToggle = document.createElement("button");
+  saleToggle.type = "button";
+  saleToggle.className = "sale-btn";
+  saleToggle.setAttribute("aria-pressed", game.forSale ? "true" : "false");
+  saleToggle.textContent = game.forSale ? t("forSaleOn") : t("markForSale");
+  saleToggle.addEventListener("click", () => {
+    game.forSale = !game.forSale;
+    saveGames();
+    renderCollection();
+    setStatus(game.forSale ? "markedForSale" : "unmarkedForSale", false, { name: game.name });
+  });
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "remove-btn";
@@ -646,7 +706,10 @@ function gameCard(game) {
     renderCollection();
     setStatus("removedFromCollection", false, { name: game.name });
   });
-  actions.append(link, remove);
+  const actionButtons = document.createElement("div");
+  actionButtons.className = "card-action-buttons";
+  actionButtons.append(saleToggle, remove);
+  actions.append(link, actionButtons);
   content.append(actions);
   card.append(coverLink, content);
   return card;
@@ -717,6 +780,37 @@ async function backfillHowtoVideos() {
     renderCollection();
   }
   if (changed) saveGames();
+}
+
+async function backfillExpansionFlags() {
+  const missing = games.filter((game) => !("isExpansion" in game));
+  if (!missing.length) return;
+  let changed = false;
+  for (const game of missing) {
+    if (String(game.url || "").includes("/boardgameexpansion/")) {
+      game.isExpansion = true;
+      changed = true;
+      continue;
+    }
+    try {
+      const fresh = await loadGame(game.id);
+      game.isExpansion = Boolean(fresh.isExpansion);
+      if (fresh.url) game.url = fresh.url;
+    } catch {
+      game.isExpansion = false;
+    }
+    changed = true;
+    renderCollection();
+    await wait(350);
+  }
+  if (changed) {
+    saveGames();
+    renderCollection();
+  }
+}
+
+function wait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 function coverImage(game) {
@@ -808,7 +902,23 @@ function loadGames() {
   try {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (!Array.isArray(data)) return [];
-    return data.filter((game) => game && game.id && game.name);
+    return data
+      .filter((game) => game && game.id && game.name)
+      .map((game) => {
+        const next = {
+          ...game,
+          id: String(game.id),
+          forSale: Boolean(game.forSale),
+        };
+        if ("isExpansion" in game) {
+          next.isExpansion =
+            Boolean(game.isExpansion) ||
+            String(game.url || "").includes("/boardgameexpansion/");
+        } else if (String(game.url || "").includes("/boardgameexpansion/")) {
+          next.isExpansion = true;
+        }
+        return next;
+      });
   } catch {
     return [];
   }

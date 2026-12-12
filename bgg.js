@@ -68,6 +68,7 @@ async function loadGeekdoGame(id) {
   const stats = statsItem.stats || {};
   const images = item.images || {};
   const links = item.links || {};
+  const url = item.canonical_link || `https://boardgamegeek.com/boardgame/${id}`;
   return {
     id: String(id),
     name: item.name,
@@ -87,7 +88,8 @@ async function loadGeekdoGame(id) {
     designers: linkNames(links, "boardgamedesigner", 3),
     categories: linkNames(links, "boardgamecategory", 5),
     howtoVideo: await resolveHowtoVideo(item),
-    url: item.canonical_link || `https://boardgamegeek.com/boardgame/${id}`,
+    isExpansion: isExpansionItem(item, url),
+    url,
   };
 }
 
@@ -97,6 +99,7 @@ async function loadRecommendGame(id) {
     loadHowtoVideoForGame(id).catch(() => null),
   ]);
   if (!item || !item.name) throw new Error("gameNotFound");
+  const url = item.url || `https://boardgamegeek.com/boardgame/${id}`;
   return {
     id: String(item.bgg_id || id),
     name: item.name,
@@ -116,8 +119,16 @@ async function loadRecommendGame(id) {
     designers: (item.designer_name || []).slice(0, 3),
     categories: (item.category_name || []).slice(0, 5),
     howtoVideo,
-    url: item.url || `https://boardgamegeek.com/boardgame/${id}`,
+    isExpansion: Boolean(item.is_expansion) || String(url).includes("/boardgameexpansion/"),
+    url,
   };
+}
+
+function isExpansionItem(item, url) {
+  const subtypes = item?.subtypes || [];
+  if (subtypes.includes("boardgameexpansion")) return true;
+  if (item?.subtype === "boardgameexpansion") return true;
+  return String(url || item?.canonical_link || "").includes("/boardgameexpansion/");
 }
 
 async function loadHowtoVideoForGame(id) {
