@@ -24,14 +24,40 @@ body {
   line-height: 1.45;
 }
 
-header, main, footer { width: min(1180px, calc(100% - 32px)); margin-inline: auto; }
+.top-bar-inner,
+header,
+main,
+footer {
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+}
 
-header {
+.top-bar {
   position: sticky;
   top: 0;
   z-index: 5;
-  padding: 28px 0 18px;
-  background: linear-gradient(var(--bg) 70%, rgba(20, 18, 15, 0));
+  background: rgba(20, 18, 15, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.top-bar-inner {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+.top-bar h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+header {
+  padding: 18px 0 16px;
 }
 
 .header-top, .toolbar, .title-row, .card-actions, .facts {
@@ -39,7 +65,7 @@ header {
   gap: 16px;
 }
 
-.header-top { justify-content: space-between; align-items: flex-end; gap: 20px; }
+.header-top { justify-content: space-between; align-items: flex-start; gap: 20px; }
 
 .header-meta {
   display: grid;
@@ -87,11 +113,9 @@ header {
 
 h1, h2, p { margin: 0; }
 
-h1 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -0.04em; }
-
 .subtitle, .count, footer, .designers, .description, .description-toggle { color: var(--muted); }
 
-.subtitle { max-width: 62ch; margin-top: 8px; }
+.subtitle { max-width: 62ch; margin-top: 4px; }
 
 .count {
   margin-bottom: 4px;
