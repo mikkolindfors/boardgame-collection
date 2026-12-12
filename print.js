@@ -6,6 +6,7 @@ async function printCollectionCards(gameList) {
   const root = document.getElementById("printRoot");
   if (!root) return;
   root.replaceChildren();
+  root.classList.add("print-layout");
   document.body.classList.add("is-printing");
 
   const chunks = chunkList(gameList, PRINT_PER_PAGE);
@@ -16,13 +17,80 @@ async function printCollectionCards(gameList) {
   }
 
   await waitForPrintAssets(root);
-  window.print();
+
+  try {
+    await downloadPrintPdf(root);
+    cleanupPrintRoot();
+  } catch {
+    window.print();
+  }
+}
+
+async function downloadPrintPdf(root) {
+  if (typeof html2pdf !== "function") throw new Error("pdfUnavailable");
+
+  document.body.classList.add("is-pdf-exporting");
+  proxyPrintImages(root);
+  await waitForPrintAssets(root);
+
+  const pages = [...root.querySelectorAll(".print-page")];
+  if (!pages.length) throw new Error("pdfUnavailable");
+
+  const filename = `lautapelikokoelma-${new Date().toISOString().slice(0, 10)}.pdf`;
+  const options = {
+    margin: 0,
+    filename,
+    image: { type: "jpeg", quality: 0.92 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: "#f3ebe0",
+      logging: false,
+      width: pages[0].offsetWidth,
+      height: pages[0].offsetHeight,
+      windowWidth: pages[0].offsetWidth,
+      windowHeight: pages[0].offsetHeight,
+    },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+  };
+
+  try {
+    let pdf = null;
+    for (let i = 0; i < pages.length; i += 1) {
+      const worker = html2pdf().set(options).from(pages[i]);
+      if (!pdf) {
+        pdf = await worker.toPdf().get("pdf");
+      } else {
+        const canvas = await worker.toCanvas();
+        pdf.addPage();
+        const width = pdf.internal.pageSize.getWidth();
+        const height = pdf.internal.pageSize.getHeight();
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, width, height);
+      }
+    }
+    pdf.save(filename);
+  } finally {
+    document.body.classList.remove("is-pdf-exporting");
+  }
+}
+
+function proxyPrintImages(root) {
+  root.querySelectorAll(".print-cover img").forEach((img) => {
+    const src = img.getAttribute("src");
+    if (!src || src.includes("wsrv.nl") || src.includes("images.weserv.nl")) return;
+    img.crossOrigin = "anonymous";
+    img.src = `https://wsrv.nl/?url=${encodeURIComponent(src)}&n=-1`;
+  });
 }
 
 function cleanupPrintRoot() {
   const root = document.getElementById("printRoot");
-  if (root) root.replaceChildren();
-  document.body.classList.remove("is-printing");
+  if (root) {
+    root.replaceChildren();
+    root.classList.remove("print-layout");
+  }
+  document.body.classList.remove("is-printing", "is-pdf-exporting");
 }
 
 window.addEventListener("afterprint", cleanupPrintRoot);
@@ -198,7 +266,7 @@ function waitForPrintAssets(root) {
     images.map(
       (img) =>
         new Promise((resolve) => {
-          if (img.complete) {
+          if (img.complete && img.naturalWidth) {
             resolve();
             return;
           }

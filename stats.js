@@ -3,8 +3,10 @@ const STATS_API = "https://abacus.jasoncameron.dev";
 const VISITOR_KEY = "bg-stats-visited";
 const THUMB_KEY = "bg-stats-thumbed";
 
-let thumbCount = null;
+let thumbUps = null;
+let thumbRemoves = null;
 let visitorCount = null;
+let statsBusy = false;
 
 async function initSiteStats() {
   const thumbBtn = document.getElementById("thumbBtn");
@@ -15,14 +17,15 @@ async function initSiteStats() {
   const alreadyThumbed = localStorage.getItem(THUMB_KEY) === "1";
   thumbBtn.dataset.thumbed = alreadyThumbed ? "1" : "0";
   thumbBtn.setAttribute("aria-pressed", alreadyThumbed ? "true" : "false");
-  if (alreadyThumbed) thumbBtn.disabled = true;
 
   try {
-    const [thumbs, visitors] = await Promise.all([
+    const [ups, removes, visitors] = await Promise.all([
       getCounter("thumbs"),
+      getCounter("thumb-removes"),
       getCounter("visitors"),
     ]);
-    thumbCount = thumbs;
+    thumbUps = ups;
+    thumbRemoves = removes;
     visitorCount = visitors;
     renderStatCounts();
 
@@ -42,24 +45,42 @@ async function initSiteStats() {
 
 async function onThumbClick() {
   const thumbBtn = document.getElementById("thumbBtn");
-  if (!thumbBtn || thumbBtn.disabled || localStorage.getItem(THUMB_KEY) === "1") return;
+  if (!thumbBtn || statsBusy) return;
+  statsBusy = true;
   thumbBtn.disabled = true;
+  const thumbed = localStorage.getItem(THUMB_KEY) === "1";
   try {
-    thumbCount = await hitCounter("thumbs");
-    localStorage.setItem(THUMB_KEY, "1");
-    thumbBtn.dataset.thumbed = "1";
-    thumbBtn.setAttribute("aria-pressed", "true");
+    if (thumbed) {
+      thumbRemoves = await hitCounter("thumb-removes");
+      localStorage.removeItem(THUMB_KEY);
+      thumbBtn.dataset.thumbed = "0";
+      thumbBtn.setAttribute("aria-pressed", "false");
+    } else {
+      thumbUps = await hitCounter("thumbs");
+      localStorage.setItem(THUMB_KEY, "1");
+      thumbBtn.dataset.thumbed = "1";
+      thumbBtn.setAttribute("aria-pressed", "true");
+    }
     renderStatCounts();
     refreshStatsLabels();
   } catch {
+    /* keep previous state */
+  } finally {
     thumbBtn.disabled = false;
+    statsBusy = false;
   }
+}
+
+function visibleThumbCount() {
+  const ups = Number(thumbUps) || 0;
+  const removes = Number(thumbRemoves) || 0;
+  return Math.max(0, ups - removes);
 }
 
 function renderStatCounts() {
   const thumbValue = document.getElementById("thumbCount");
   const visitorValue = document.getElementById("visitorCount");
-  if (thumbValue) thumbValue.textContent = formatStatCount(thumbCount);
+  if (thumbValue) thumbValue.textContent = formatStatCount(visibleThumbCount());
   if (visitorValue) visitorValue.textContent = formatStatCount(visitorCount);
 }
 
@@ -72,7 +93,7 @@ function refreshStatsLabels() {
     thumbBtn.setAttribute(
       "aria-label",
       t(thumbed ? "thumbGivenAria" : "thumbAria", {
-        count: formatStatCount(thumbCount),
+        count: formatStatCount(visibleThumbCount()),
       })
     );
   }

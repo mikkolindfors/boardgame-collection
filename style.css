@@ -122,11 +122,14 @@ header {
   color: var(--gold);
 }
 
-.stat-btn[aria-pressed="true"],
-.stat-btn:disabled {
+.stat-btn[aria-pressed="true"] {
   color: var(--gold);
   border-color: rgba(226, 177, 90, 0.45);
-  cursor: default;
+}
+
+.stat-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .stat-icon {
@@ -197,7 +200,7 @@ h1, h2, p { margin: 0; }
 
 #searchInput, select, #sortDir {
   border: 1px solid var(--line);
-  background: var(--bg-elevated);
+  background-color: var(--bg-elevated);
   border-radius: 12px;
 }
 
@@ -222,6 +225,15 @@ h1, h2, p { margin: 0; }
 }
 
 select, #sortDir { padding: 12px 14px; }
+
+select {
+  appearance: none;
+  padding: 12px 42px 12px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b7ab9b' d='M4.2 6.2 8 10l3.8-3.8L13 7.4 8 12.4 3 7.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+}
 
 #sortDir { cursor: pointer; min-width: 7.5rem; }
 
@@ -777,6 +789,219 @@ footer a { color: var(--gold); }
 
 .print-root { display: none; }
 
+.print-root.print-layout {
+  width: 210mm;
+  color: #1d1710;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body.is-pdf-exporting .print-root.print-layout {
+  display: block !important;
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.print-root.print-layout .print-page {
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 7mm;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2.5mm;
+  background: #f3ebe0;
+  page-break-after: always;
+  break-after: page;
+}
+
+.print-root.print-layout .print-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.print-root.print-layout .print-card {
+  box-sizing: border-box;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  border: 0.35mm solid #d7c4a4;
+  border-radius: 2.4mm;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff8ec 100%);
+  color: #1d1710;
+  box-shadow: inset 0 0 0 0.5mm rgba(255, 255, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+}
+
+.print-root.print-layout .print-card--front { padding: 0; }
+
+.print-root.print-layout .print-card--back {
+  padding: 2.4mm;
+  gap: 1.3mm;
+  position: relative;
+}
+
+.print-root.print-layout .print-card--back.has-qr {
+  padding-right: 15mm;
+}
+
+.print-root.print-layout .print-qr-corner {
+  position: absolute;
+  top: 3mm;
+  right: 2.2mm;
+  z-index: 2;
+}
+
+.print-root.print-layout .print-card--empty {
+  border-style: dashed;
+  border-color: #cbb89a;
+  background: #f7f1e6;
+}
+
+.print-root.print-layout .print-cover {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #e8dcc8;
+}
+
+.print-root.print-layout .print-cover img,
+.print-root.print-layout .print-cover-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.print-root.print-layout .print-cover-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 12mm;
+  font-weight: 700;
+  color: #8c6230;
+}
+
+.print-root.print-layout .print-body {
+  padding: 2mm 2.2mm 2.2mm;
+  display: grid;
+  gap: 1.2mm;
+  background: linear-gradient(180deg, #fff9ef, #f7ecda);
+  border-top: 0.35mm solid #e2b15a;
+}
+
+.print-root.print-layout .print-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.4mm;
+  background: linear-gradient(90deg, #8c6230, #e2b15a, #8c6230);
+}
+
+.print-root.print-layout .print-name {
+  margin: 0;
+  font-size: 3.2mm;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+
+.print-root.print-layout .print-card--front .print-name,
+.print-root.print-layout .print-card--back .print-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.print-root.print-layout .print-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+}
+
+.print-root.print-layout .print-facts .fact,
+.print-root.print-layout .print-meta-row .fact,
+.print-root.print-layout .print-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  padding: 0.7mm 1.3mm;
+  border-radius: 999px;
+  border: 0.25mm solid #d7c4a4;
+  background: #fff;
+  color: #000;
+  font-size: 2.8mm;
+  line-height: 1;
+  font-weight: 650;
+}
+
+.print-root.print-layout .print-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+}
+
+.print-root.print-layout .print-designers,
+.print-root.print-layout .print-tags,
+.print-root.print-layout .print-description {
+  margin: 0;
+  font-size: 2.5mm;
+  line-height: 1.3;
+  color: #000;
+}
+
+.print-root.print-layout .print-designers {
+  display: flex;
+  align-items: flex-start;
+  gap: 1mm;
+}
+
+.print-root.print-layout .print-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8mm;
+}
+
+.print-root.print-layout .print-description {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: auto;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient: vertical;
+}
+
+.print-root.print-layout .print-qr {
+  display: grid;
+  justify-items: center;
+  color: #000;
+}
+
+.print-root.print-layout .print-qr img,
+.print-root.print-layout .print-qr canvas,
+.print-root.print-layout .print-qr table {
+  width: 11mm !important;
+  height: 11mm !important;
+}
+
+.print-root.print-layout .print-card .icon {
+  width: 3.4mm;
+  height: 3.4mm;
+  color: #000;
+}
+
 @page {
   size: A4 portrait;
   margin: 0;
@@ -790,6 +1015,8 @@ footer a { color: var(--gold); }
     padding: 0;
     background: #f3ebe0 !important;
     color: #1d1710;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body > *:not(.print-root) { display: none !important; }
@@ -797,214 +1024,5 @@ footer a { color: var(--gold); }
   .print-root {
     display: block !important;
     width: 210mm;
-  }
-
-  .print-page {
-    box-sizing: border-box;
-    width: 210mm;
-    height: 297mm;
-    padding: 7mm;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    gap: 2.5mm;
-    background: #f3ebe0;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .print-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  .print-card {
-    box-sizing: border-box;
-    overflow: hidden;
-    height: 100%;
-    min-height: 0;
-    border: 0.35mm solid #d7c4a4;
-    border-radius: 2.4mm;
-    background: linear-gradient(180deg, #fffdf8 0%, #fff8ec 100%);
-    color: #1d1710;
-    box-shadow: inset 0 0 0 0.5mm rgba(255, 255, 255, 0.7);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .print-card--front { padding: 0; }
-
-  .print-card--back {
-    padding: 2.4mm;
-    gap: 1.3mm;
-    position: relative;
-  }
-
-  .print-card--back.has-qr {
-    padding-right: 15mm;
-  }
-
-  .print-qr-corner {
-    position: absolute;
-    top: 3mm;
-    right: 2.2mm;
-    z-index: 2;
-  }
-
-  .print-card--empty {
-    border-style: dashed;
-    border-color: #cbb89a;
-    background: #f7f1e6;
-  }
-
-  .print-cover {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-    background: #e8dcc8;
-  }
-
-  .print-cover img,
-  .print-cover-fallback {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .print-cover-fallback {
-    display: grid;
-    place-items: center;
-    font-size: 12mm;
-    font-weight: 700;
-    color: #8c6230;
-  }
-
-  .print-body {
-    padding: 2mm 2.2mm 2.2mm;
-    display: grid;
-    gap: 1.2mm;
-    background: linear-gradient(180deg, #fff9ef, #f7ecda);
-    border-top: 0.35mm solid #e2b15a;
-  }
-
-  .print-accent {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1.4mm;
-    background: linear-gradient(90deg, #8c6230, #e2b15a, #8c6230);
-  }
-
-  .print-name {
-    margin: 0;
-    font-size: 3.2mm;
-    line-height: 1.15;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #000;
-  }
-
-  .print-card--front .print-name,
-  .print-card--back .print-name {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-
-  .print-facts {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1mm;
-  }
-
-  .print-facts .fact,
-  .print-meta-row .fact,
-  .print-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 1mm;
-    padding: 0.7mm 1.3mm;
-    border-radius: 999px;
-    border: 0.25mm solid #d7c4a4;
-    background: #fff;
-    color: #000;
-    font-size: 2.8mm;
-    line-height: 1;
-    font-weight: 650;
-  }
-
-  .print-facts .fact[data-fact="players"],
-  .print-facts .fact[data-fact="playtime"],
-  .print-facts .fact[data-fact="age"],
-  .print-facts .fact[data-fact="weight"],
-  .print-facts .fact[data-fact="rating"],
-  .print-meta-row .fact[data-fact="rank"],
-  .print-meta-row .fact[data-fact="year"],
-  .print-tag {
-    color: #000;
-    background: #fff;
-  }
-
-  .print-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1mm;
-  }
-
-  .print-designers,
-  .print-tags,
-  .print-description {
-    margin: 0;
-    font-size: 2.5mm;
-    line-height: 1.3;
-    color: #000;
-  }
-
-  .print-designers {
-    display: flex;
-    align-items: flex-start;
-    gap: 1mm;
-  }
-
-  .print-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8mm;
-  }
-
-  .print-description {
-    flex: 1 1 auto;
-    min-height: 0;
-    margin-top: auto;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 10;
-    -webkit-box-orient: vertical;
-  }
-
-  .print-qr {
-    display: grid;
-    justify-items: center;
-    color: #000;
-  }
-
-  .print-qr img,
-  .print-qr canvas,
-  .print-qr table {
-    width: 11mm !important;
-    height: 11mm !important;
-  }
-
-  .print-card .icon {
-    width: 3.4mm;
-    height: 3.4mm;
-    color: #000;
   }
 }

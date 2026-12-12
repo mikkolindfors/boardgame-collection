@@ -15,8 +15,7 @@
 <header>
   <div class="header-top">
     <div>
-      <p class="eyebrow">BoardGameGeek</p>
-      <p class="subtitle" data-i18n="subtitle">Hae omistamasi peli ja lisää se kokoelmaan. Kansi ja perustiedot haetaan BoardGameGeekistä.</p>
+      <p class="subtitle" data-i18n="subtitle">Etsi peliä ja lisää se kokoelmaasi. Tiedot haetaan BoardGameGeekistä.</p>
     </div>
     <div class="header-meta">
       <div class="meta-controls">
@@ -66,7 +65,7 @@
     <summary class="panel-summary">
       <h2 data-i18n="filtersTitle">Rajaa kokoelmaa</h2>
       <div class="filters-actions">
-        <button id="printPdf" type="button" data-i18n="printPdf">Tulosta PDF</button>
+        <button id="printPdf" type="button" data-i18n="printPdf">Lataa PDF</button>
         <button id="clearFilters" type="button" data-i18n="clearFilters">Tyhjennä rajaukset</button>
       </div>
     </summary>
@@ -164,6 +163,7 @@
 </footer>
 <div id="printRoot" class="print-root" aria-hidden="true"></div>
 <script src="qrcode.min.js"></script>
+<script src="html2pdf.bundle.min.js"></script>
 <script src="i18n.js"></script>
 <script src="icons.js"></script>
 <script src="bgg.js"></script>
