@@ -167,7 +167,8 @@ async function loadGeekdoGame(id) {
     usersRated: asInt(stats.usersrated),
     designers: linkNames(links, "boardgamedesigner", 3),
     categories: linkNames(links, "boardgamecategory", 5),
-    howtoVideo: await resolveHowtoVideo(item),
+    howtoVideo: await resolveHowtoVideo(item, id),
+    howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: isExpansionItem(item, url),
     url,
   };
@@ -198,6 +199,7 @@ async function loadRecommendGame(id) {
     designers: (item.designer_name || []).slice(0, 3),
     categories: (item.category_name || []).slice(0, 5),
     howtoVideo,
+    howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: Boolean(item.is_expansion) || String(url).includes("/boardgameexpansion/"),
     url,
   };
@@ -210,31 +212,102 @@ function isExpansionItem(item, url) {
   return String(url || item?.canonical_link || "").includes("/boardgameexpansion/");
 }
 
+const HOWTO_VIDEO_VERSION = 2;
+const HOWTO_TITLE_RE =
+  /how\s*to\s*play|learn\s*to\s*play|rules?\s*(overview|explained|explanation|teach)|tutorial|nutshell|regelerkl[aä]r|säännöt|ohje/i;
+
 async function loadHowtoVideoForGame(id) {
   const thing = await fetchJson(
     "https://api.geekdo.com/api/geekitems?" +
       new URLSearchParams({ objectid: id, objecttype: "thing" })
   );
-  return resolveHowtoVideo(thing.item || {});
+  return resolveHowtoVideo(thing.item || {}, id);
 }
 
-async function resolveHowtoVideo(item) {
+async function resolveHowtoVideo(item, id) {
   const videoId = item.howtoplay_videoid || item.instructional_videoid;
-  if (!videoId) return null;
+  if (videoId) {
+    const official = await resolveVideoById(videoId);
+    if (official) return official;
+  }
+  return findInstructionalVideo(id || item.objectid || item.id);
+}
+
+async function resolveVideoById(videoId) {
   try {
     const data = await fetchJson(`https://api.geekdo.com/api/video/${videoId}`);
-    const host = data.video?.host;
-    const externalId = data.video?.id;
-    if (host === "youtube" && externalId) {
-      return `https://www.youtube.com/watch?v=${encodeURIComponent(externalId)}`;
-    }
-    if (host === "vimeo" && externalId) {
-      return `https://vimeo.com/${encodeURIComponent(externalId)}`;
-    }
-    return data.canonical_link || null;
+    return externalVideoUrl(data.video?.host, data.video?.id) || data.canonical_link || null;
   } catch {
     return null;
   }
+}
+
+async function findInstructionalVideo(id) {
+  if (!id) return null;
+  try {
+    const data = await fetchJson(
+      "https://api.geekdo.com/api/video?" +
+        new URLSearchParams({
+          nosession: "1",
+          objectid: String(id),
+          objecttype: "thing",
+          gallery: "instructional",
+          sort: "hot",
+          showcount: "25",
+          pageid: "1",
+        })
+    );
+    const pick = pickBestHowtoVideo(data.videos || []);
+    return pick ? externalVideoUrl(pick.videohost, pick.extvideoid) : null;
+  } catch {
+    return null;
+  }
+}
+
+function pickBestHowtoVideo(videos) {
+  let best = null;
+  let bestScore = -Infinity;
+  videos.forEach((video, index) => {
+    if (!externalVideoUrl(video.videohost, video.extvideoid)) return;
+    const score = scoreHowtoVideo(video, index);
+    if (score > bestScore) {
+      best = video;
+      bestScore = score;
+    }
+  });
+  return best;
+}
+
+function scoreHowtoVideo(video, index) {
+  const seconds = parseIsoDuration(video.duration);
+  const title = String(video.title || "");
+  let score = 40 - Math.min(index, 20);
+  if (String(video.featured) === "1") score += 80;
+  if (HOWTO_TITLE_RE.test(title)) score += 60;
+  if (/playthrough|full\s*play|let'?s\s*play|impression|review/i.test(title)) score -= 40;
+  if (video.videohost === "youtube") score += 10;
+  if (seconds != null) {
+    if (seconds <= 20 * 60) score += 40;
+    else if (seconds <= 40 * 60) score += 20;
+    else if (seconds >= 90 * 60) score -= 50;
+  }
+  const recommends = Number(video.numrecommend);
+  if (Number.isFinite(recommends)) score += Math.min(recommends, 100) / 5;
+  return score;
+}
+
+function parseIsoDuration(value) {
+  if (!value || typeof value !== "string") return null;
+  const match = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+  if (!match) return null;
+  return (Number(match[1]) || 0) * 3600 + (Number(match[2]) || 0) * 60 + (Number(match[3]) || 0);
+}
+
+function externalVideoUrl(host, externalId) {
+  if (!externalId) return null;
+  if (host === "youtube") return `https://www.youtube.com/watch?v=${encodeURIComponent(externalId)}`;
+  if (host === "vimeo") return `https://vimeo.com/${encodeURIComponent(externalId)}`;
+  return null;
 }
 
 function pickImage(urls, thumb) {

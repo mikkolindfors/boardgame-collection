@@ -774,7 +774,7 @@ function howtoQr(game) {
 }
 
 async function backfillHowtoVideos() {
-  const missing = games.filter((game) => !("howtoVideo" in game));
+  const missing = games.filter((game) => game.howtoVideoVersion !== HOWTO_VIDEO_VERSION);
   if (!missing.length) return;
   let changed = false;
   for (const game of missing) {
@@ -783,6 +783,7 @@ async function backfillHowtoVideos() {
     } catch {
       game.howtoVideo = null;
     }
+    game.howtoVideoVersion = HOWTO_VIDEO_VERSION;
     changed = true;
     renderCollection();
   }
