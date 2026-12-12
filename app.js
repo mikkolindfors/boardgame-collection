@@ -626,8 +626,18 @@ function gameCard(game) {
 
   const rating = document.createElement("p");
   rating.className = "rating-line";
+  const ratingBits = [];
   if (game.rating != null) {
-    rating.append(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
+    ratingBits.push(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
+  }
+  if (game.weight != null) {
+    ratingBits.push(metaChip("weight", formatDecimal(game.weight), "rating-chip"));
+  }
+  if (ratingBits.length) {
+    ratingBits.forEach((bit, index) => {
+      if (index) rating.append(document.createTextNode(" "));
+      rating.append(bit);
+    });
   } else {
     rating.textContent = t("noRating");
   }
@@ -641,7 +651,6 @@ function gameCard(game) {
     factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers)),
     factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime)),
     factItem("age", game.minAge ? `${game.minAge}+` : null),
-    factItem("weight", game.weight != null ? formatDecimal(game.weight) : null),
   ]
     .filter(Boolean)
     .forEach((item) => facts.append(item));
