@@ -34,9 +34,48 @@ async function fetchJson(url) {
 }
 
 async function searchGames(query) {
+  const trimmed = String(query || "").trim();
+  if (!trimmed) return [];
+
+  const [bggResults, recommendResults] = await Promise.all([
+    searchBggGames(trimmed).catch(() => []),
+    searchRecommendGames(trimmed).catch(() => []),
+  ]);
+
+  const merged = mergeSearchResults(bggResults, recommendResults);
+  await enrichSearchImages(merged);
+  return merged.slice(0, 8);
+}
+
+async function searchBggGames(query) {
+  const url =
+    "https://boardgamegeek.com/geeksearch.php?" +
+    new URLSearchParams({
+      action: "search",
+      objecttype: "boardgame",
+      q: query,
+      B1: "Go",
+    });
+  const data = await fetchJson(url);
+  return (data.items || []).flatMap((item) => {
+    const id = String(item.objectid || item.id || "");
+    const name = item.name || item.ordtitle;
+    if (!id || !/^\d+$/.test(id) || !name) return [];
+    return [
+      {
+        id,
+        name: String(name),
+        year: asYear(item.yearpublished),
+        image: null,
+      },
+    ];
+  });
+}
+
+async function searchRecommendGames(query) {
   const url = `https://recommend.games/api/games/?search=${encodeURIComponent(query)}&limit=8`;
   const data = await fetchJson(url);
-  return (data.results || []).slice(0, 8).flatMap((item) => {
+  return (data.results || []).flatMap((item) => {
     if (!item.bgg_id || !item.name) return [];
     return [
       {
@@ -47,6 +86,36 @@ async function searchGames(query) {
       },
     ];
   });
+}
+
+function mergeSearchResults(primary, secondary) {
+  const seen = new Set();
+  const out = [];
+  for (const list of [primary, secondary]) {
+    for (const game of list) {
+      if (!game?.id || seen.has(game.id)) continue;
+      seen.add(game.id);
+      out.push(game);
+    }
+  }
+  return out;
+}
+
+async function enrichSearchImages(games) {
+  const missing = games.filter((game) => !game.image).slice(0, 8);
+  await Promise.all(
+    missing.map(async (game) => {
+      try {
+        const item = await fetchJson(
+          `https://recommend.games/api/games/${encodeURIComponent(game.id)}/`
+        );
+        game.image = pickImage(item.image_url, true);
+        if (game.year == null) game.year = asYear(item.year);
+      } catch {
+        /* keep result without cover */
+      }
+    })
+  );
 }
 
 async function loadGame(id) {
