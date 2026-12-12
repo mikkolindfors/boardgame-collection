@@ -14,27 +14,26 @@
 </div>
 <header>
   <div class="header-top">
-    <div>
+    <div class="header-copy">
       <p class="subtitle" data-i18n="subtitle">Etsi peliä ja lisää se kokoelmaasi. Tiedot haetaan BoardGameGeekistä.</p>
+      <p class="subtitle-note" data-i18n="pdfTip">Lataa PDF-napilla voit tulostaa itsellesi pelikortit kokoelmastasi.</p>
     </div>
-    <div class="header-meta">
-      <div class="meta-controls">
-        <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
-          <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <div class="site-stats">
-          <button id="thumbBtn" type="button" class="stat-btn" aria-pressed="false" aria-label="Anna peukku">
-            <span class="stat-icon" data-icon="thumb"></span>
-            <span id="thumbCount">–</span>
-          </button>
-          <span id="visitorStat" class="stat-pill" aria-label="Käyttäjiä">
-            <span class="stat-icon" data-icon="visitors"></span>
-            <span id="visitorCount">–</span>
-          </span>
-        </div>
+    <div class="meta-controls">
+      <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
+        <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
       </div>
       <p id="count" class="count"></p>
+      <div class="site-stats">
+        <button id="thumbBtn" type="button" class="stat-btn" aria-pressed="false" aria-label="Anna peukku">
+          <span class="stat-icon" data-icon="thumb"></span>
+          <span id="thumbCount">–</span>
+        </button>
+        <span id="visitorStat" class="stat-pill" aria-label="Käyttäjiä">
+          <span class="stat-icon" data-icon="visitors"></span>
+          <span id="visitorCount">–</span>
+        </span>
+      </div>
     </div>
   </div>
   <div class="toolbar">

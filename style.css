@@ -65,12 +65,18 @@ header {
   gap: 16px;
 }
 
-.header-top { justify-content: space-between; align-items: flex-start; gap: 20px; }
+.header-top {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 
-.header-meta {
+.header-copy {
   display: grid;
-  gap: 10px;
-  justify-items: end;
+  gap: 6px;
+  min-width: min(100%, 28rem);
+  flex: 1 1 18rem;
 }
 
 .meta-controls {
@@ -79,6 +85,7 @@ header {
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
+  margin-left: auto;
 }
 
 .lang-switch {
@@ -177,16 +184,28 @@ header {
 
 h1, h2, p { margin: 0; }
 
-.subtitle, .count, footer, .designers, .description, .description-toggle { color: var(--muted); }
+.subtitle, .subtitle-note, .count, footer, .designers, .description, .description-toggle { color: var(--muted); }
 
-.subtitle { max-width: 62ch; margin-top: 4px; }
+.subtitle { max-width: 62ch; }
+
+.subtitle-note {
+  max-width: 62ch;
+  font-size: 0.9rem;
+}
 
 .count {
-  margin-bottom: 4px;
-  padding: 8px 12px;
+  margin: 0;
+  padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
+  background: rgba(30, 26, 22, 0.72);
   white-space: nowrap;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .toolbar { align-items: end; margin-top: 22px; }
@@ -781,9 +800,10 @@ footer a { color: var(--gold); }
 
 @media (max-width: 720px) {
   .header-top, .toolbar, .sort-controls { display: grid; }
-  .header-meta { justify-items: start; }
-  .meta-controls { justify-content: flex-start; }
-  .count { justify-self: start; }
+  .meta-controls {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
   #sortDir { width: 100%; }
 }
 
@@ -799,9 +819,10 @@ footer a { color: var(--gold); }
 body.is-pdf-exporting .print-root.print-layout {
   display: block !important;
   position: fixed;
-  left: -10000px;
+  left: 0;
   top: 0;
-  z-index: 0;
+  opacity: 0.01;
+  z-index: 99999;
   pointer-events: none;
 }
 
@@ -817,6 +838,14 @@ body.is-pdf-exporting .print-root.print-layout {
   background: #f3ebe0;
   page-break-after: always;
   break-after: page;
+  overflow: hidden;
+}
+
+body.is-pdf-exporting .print-root.print-layout .print-page {
+  width: 794px;
+  height: 1123px;
+  padding: 26px;
+  gap: 10px;
 }
 
 .print-root.print-layout .print-page:last-child {

@@ -1,6 +1,10 @@
 const PRINT_COLS = 4;
 const PRINT_ROWS = 4;
 const PRINT_PER_PAGE = PRINT_COLS * PRINT_ROWS;
+const A4_PX_W = 794;
+const A4_PX_H = 1123;
+const A4_MM_W = 210;
+const A4_MM_H = 297;
 
 async function printCollectionCards(gameList) {
   const root = document.getElementById("printRoot");
@@ -36,42 +40,84 @@ async function downloadPrintPdf(root) {
   const pages = [...root.querySelectorAll(".print-page")];
   if (!pages.length) throw new Error("pdfUnavailable");
 
+  root.style.width = `${A4_PX_W}px`;
+  for (const page of pages) {
+    page.style.width = `${A4_PX_W}px`;
+    page.style.height = `${A4_PX_H}px`;
+    page.style.minHeight = `${A4_PX_H}px`;
+    page.style.maxHeight = `${A4_PX_H}px`;
+  }
+  await waitFrames(2);
+
   const filename = `lautapelikokoelma-${new Date().toISOString().slice(0, 10)}.pdf`;
-  const options = {
-    margin: 0,
-    filename,
-    image: { type: "jpeg", quality: 0.92 },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      allowTaint: false,
-      backgroundColor: "#f3ebe0",
-      logging: false,
-      width: pages[0].offsetWidth,
-      height: pages[0].offsetHeight,
-      windowWidth: pages[0].offsetWidth,
-      windowHeight: pages[0].offsetHeight,
-    },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+  const canvasOpts = {
+    scale: 2,
+    useCORS: true,
+    allowTaint: false,
+    backgroundColor: "#f3ebe0",
+    logging: false,
+    width: A4_PX_W,
+    height: A4_PX_H,
+    windowWidth: A4_PX_W,
+    windowHeight: A4_PX_H,
+    x: 0,
+    y: 0,
+    scrollX: 0,
+    scrollY: 0,
   };
 
   try {
-    let pdf = null;
+    const pdf = await createBlankA4Pdf();
     for (let i = 0; i < pages.length; i += 1) {
-      const worker = html2pdf().set(options).from(pages[i]);
-      if (!pdf) {
-        pdf = await worker.toPdf().get("pdf");
-      } else {
-        const canvas = await worker.toCanvas();
-        pdf.addPage();
-        const width = pdf.internal.pageSize.getWidth();
-        const height = pdf.internal.pageSize.getHeight();
-        pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, width, height);
-      }
+      const canvas = await html2pdf()
+        .set({ html2canvas: canvasOpts, margin: 0 })
+        .from(pages[i])
+        .toCanvas();
+      if (i > 0) pdf.addPage([A4_MM_W, A4_MM_H], "portrait");
+      const img = canvas.toDataURL("image/jpeg", 0.93);
+      pdf.addImage(img, "JPEG", 0, 0, A4_MM_W, A4_MM_H, undefined, "FAST");
     }
     pdf.save(filename);
   } finally {
     document.body.classList.remove("is-pdf-exporting");
+    root.style.width = "";
+    pages.forEach((page) => {
+      page.style.width = "";
+      page.style.height = "";
+      page.style.minHeight = "";
+      page.style.maxHeight = "";
+    });
+  }
+}
+
+async function createBlankA4Pdf() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "width:1px;height:1px;overflow:hidden;";
+  probe.textContent = ".";
+  document.body.append(probe);
+  try {
+    const pdf = await html2pdf()
+      .set({
+        margin: 0,
+        jsPDF: {
+          unit: "mm",
+          format: [A4_MM_W, A4_MM_H],
+          orientation: "portrait",
+          compress: true,
+        },
+      })
+      .from(probe)
+      .toPdf()
+      .get("pdf");
+    // Ensure page size is exact A4 even if html2pdf defaulted to Letter.
+    if (pdf.setPage) pdf.setPage(1);
+    if (typeof pdf.internal?.pageSize?.setWidth === "function") {
+      pdf.internal.pageSize.setWidth(A4_MM_W);
+      pdf.internal.pageSize.setHeight(A4_MM_H);
+    }
+    return pdf;
+  } finally {
+    probe.remove();
   }
 }
 
@@ -89,6 +135,7 @@ function cleanupPrintRoot() {
   if (root) {
     root.replaceChildren();
     root.classList.remove("print-layout");
+    root.style.width = "";
   }
   document.body.classList.remove("is-printing", "is-pdf-exporting");
 }
@@ -274,10 +321,19 @@ function waitForPrintAssets(root) {
           img.addEventListener("error", resolve, { once: true });
         })
     )
-  ).then(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      })
-  );
+  ).then(() => waitFrames(2));
+}
+
+function waitFrames(count = 1) {
+  return new Promise((resolve) => {
+    const step = () => {
+      if (count <= 1) {
+        requestAnimationFrame(() => resolve());
+        return;
+      }
+      count -= 1;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
 }
