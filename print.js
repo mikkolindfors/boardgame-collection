@@ -31,7 +31,10 @@ async function printCollectionCards(gameList) {
 }
 
 async function downloadPrintPdf(root) {
-  if (typeof html2pdf !== "function") throw new Error("pdfUnavailable");
+  const JsPDF = window.jspdf?.jsPDF;
+  if (typeof html2canvas !== "function" || typeof JsPDF !== "function") {
+    throw new Error("pdfUnavailable");
+  }
 
   document.body.classList.add("is-pdf-exporting");
   proxyPrintImages(root);
@@ -50,30 +53,31 @@ async function downloadPrintPdf(root) {
   await waitFrames(2);
 
   const filename = `lautapelikokoelma-${new Date().toISOString().slice(0, 10)}.pdf`;
-  const canvasOpts = {
-    scale: 2,
-    useCORS: true,
-    allowTaint: false,
-    backgroundColor: "#f3ebe0",
-    logging: false,
-    width: A4_PX_W,
-    height: A4_PX_H,
-    windowWidth: A4_PX_W,
-    windowHeight: A4_PX_H,
-    x: 0,
-    y: 0,
-    scrollX: 0,
-    scrollY: 0,
-  };
+  const pdf = new JsPDF({
+    unit: "mm",
+    format: "a4",
+    orientation: "portrait",
+    compress: true,
+  });
 
   try {
-    const pdf = await createBlankA4Pdf();
     for (let i = 0; i < pages.length; i += 1) {
-      const canvas = await html2pdf()
-        .set({ html2canvas: canvasOpts, margin: 0 })
-        .from(pages[i])
-        .toCanvas();
-      if (i > 0) pdf.addPage([A4_MM_W, A4_MM_H], "portrait");
+      const canvas = await html2canvas(pages[i], {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: "#f3ebe0",
+        logging: false,
+        width: A4_PX_W,
+        height: A4_PX_H,
+        windowWidth: A4_PX_W,
+        windowHeight: A4_PX_H,
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0,
+      });
+      if (i > 0) pdf.addPage("a4", "portrait");
       const img = canvas.toDataURL("image/jpeg", 0.93);
       pdf.addImage(img, "JPEG", 0, 0, A4_MM_W, A4_MM_H, undefined, "FAST");
     }
@@ -87,37 +91,6 @@ async function downloadPrintPdf(root) {
       page.style.minHeight = "";
       page.style.maxHeight = "";
     });
-  }
-}
-
-async function createBlankA4Pdf() {
-  const probe = document.createElement("div");
-  probe.style.cssText = "width:1px;height:1px;overflow:hidden;";
-  probe.textContent = ".";
-  document.body.append(probe);
-  try {
-    const pdf = await html2pdf()
-      .set({
-        margin: 0,
-        jsPDF: {
-          unit: "mm",
-          format: [A4_MM_W, A4_MM_H],
-          orientation: "portrait",
-          compress: true,
-        },
-      })
-      .from(probe)
-      .toPdf()
-      .get("pdf");
-    // Ensure page size is exact A4 even if html2pdf defaulted to Letter.
-    if (pdf.setPage) pdf.setPage(1);
-    if (typeof pdf.internal?.pageSize?.setWidth === "function") {
-      pdf.internal.pageSize.setWidth(A4_MM_W);
-      pdf.internal.pageSize.setHeight(A4_MM_H);
-    }
-    return pdf;
-  } finally {
-    probe.remove();
   }
 }
 

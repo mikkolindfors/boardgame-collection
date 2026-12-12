@@ -1,24 +1,36 @@
 const BGG_PROXIES = [
   (url) => `https://cors.tools/${url}`,
   (url) => `https://proxy.cors.dev/${url}`,
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
 ];
 
 async function fetchJson(url) {
-  let lastError = null;
-  for (const proxy of BGG_PROXIES) {
+  const errors = [];
+  const controllers = BGG_PROXIES.map(() => new AbortController());
+  const tasks = BGG_PROXIES.map(async (proxy, index) => {
+    const timer = window.setTimeout(() => controllers[index].abort(), 10000);
     try {
-      const response = await fetch(proxy(url), { signal: AbortSignal.timeout(20000) });
-      const contentType = response.headers.get("content-type") || "";
-      if (!response.ok || !contentType.includes("json")) {
-        lastError = new Error(`HTTP ${response.status}`);
-        continue;
-      }
-      return await response.json();
+      const response = await fetch(proxy(url), { signal: controllers[index].signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      const data = JSON.parse(text);
+      controllers.forEach((controller, i) => {
+        if (i !== index) controller.abort();
+      });
+      return data;
     } catch (error) {
-      lastError = error;
+      errors.push(error);
+      throw error;
+    } finally {
+      window.clearTimeout(timer);
     }
+  });
+
+  try {
+    return await Promise.any(tasks);
+  } catch {
+    throw errors[errors.length - 1] || new Error("fetchGameFailed");
   }
-  throw lastError || new Error("fetchGameFailed");
 }
 
 async function searchGames(query) {
@@ -83,7 +95,6 @@ async function loadGeekdoGame(id) {
     minAge: asInt(item.minage),
     rating: asFloat(stats.average),
     weight: asFloat(stats.avgweight),
-    rank: boardgameRank(statsItem.rankinfo),
     usersRated: asInt(stats.usersrated),
     designers: linkNames(links, "boardgamedesigner", 3),
     categories: linkNames(links, "boardgamecategory", 5),
@@ -114,7 +125,6 @@ async function loadRecommendGame(id) {
     minAge: asInt(item.min_age),
     rating: asFloat(item.avg_rating),
     weight: asFloat(item.complexity),
-    rank: asInt(item.bgg_rank),
     usersRated: asInt(item.num_votes),
     designers: (item.designer_name || []).slice(0, 3),
     categories: (item.category_name || []).slice(0, 5),
@@ -180,13 +190,6 @@ function linkNames(links, key, limit) {
     if (names.length >= limit) break;
   }
   return names;
-}
-
-function boardgameRank(rankinfo) {
-  const row = (rankinfo || []).find(
-    (item) => item.rankobjecttype === "subtype" && item.browsesubtype === "boardgame"
-  );
-  return asInt(row?.rank);
 }
 
 function plainText(value) {

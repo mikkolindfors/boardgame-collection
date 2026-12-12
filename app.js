@@ -27,7 +27,6 @@ const SORT_DEFAULTS = {
   name: "asc",
   year: "desc",
   rating: "desc",
-  rank: "asc",
   weight: "asc",
   players: "desc",
   playtime: "asc",
@@ -627,20 +626,10 @@ function gameCard(game) {
 
   const rating = document.createElement("p");
   rating.className = "rating-line";
-  const ratingBits = [];
   if (game.rating != null) {
-    ratingBits.push(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
-  }
-  if (game.rank != null) {
-    ratingBits.push(metaChip("rank", formatInteger(game.rank), "rating-chip"));
-  }
-  if (ratingBits.length) {
-    ratingBits.forEach((bit, index) => {
-      if (index) rating.append(document.createTextNode(" "));
-      rating.append(bit);
-    });
+    rating.append(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
   } else {
-    rating.textContent = t("noRatingOrRank");
+    rating.textContent = t("noRating");
   }
   if (game.usersRated) {
     rating.title = t("votesTitle", { count: formatInteger(game.usersRated) });
@@ -866,8 +855,6 @@ function sortValue(game) {
       return game.year;
     case "rating":
       return game.rating;
-    case "rank":
-      return game.rank;
     case "weight":
       return game.weight;
     case "players":
