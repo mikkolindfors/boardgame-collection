@@ -493,6 +493,10 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
 
 .howto-qr {
   display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 116px;
+  min-height: 116px;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 12px;

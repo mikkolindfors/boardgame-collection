@@ -40,6 +40,27 @@ let results = [];
 let activeIndex = -1;
 let searchTimer = 0;
 let searchSerial = 0;
+let renderToken = 0;
+let filterRenderTimer = 0;
+let renderFrame = 0;
+
+const RENDER_BATCH = 36;
+const FILTER_RENDER_MS = 120;
+const BACKFILL_SAVE_EVERY = 12;
+const qrObserver =
+  typeof IntersectionObserver === "function"
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const link = entry.target;
+            qrObserver.unobserve(link);
+            fillHowtoQr(link);
+          }
+        },
+        { rootMargin: "240px 0px" }
+      )
+    : null;
 
 sortKeyEl.value = sortKey;
 applyStaticTranslations();
@@ -66,7 +87,7 @@ document.querySelector(".lang-switch").addEventListener("click", (event) => {
     if (results.length) renderSuggestions();
     else if (searchInput.value.trim().length >= 2) showSuggestionMessage(t("searching"));
   }
-  renderCollection();
+  scheduleRender(true);
 });
 
 function hydrateStatIcons() {
@@ -84,7 +105,7 @@ document.querySelector(".filters").addEventListener("input", (event) => {
   }
   updateSliderLabels();
   persistFilters();
-  renderCollection();
+  scheduleFilterRender();
 });
 
 document.querySelector(".filters").addEventListener("click", (event) => {
@@ -105,14 +126,14 @@ document.querySelector(".filters").addEventListener("click", (event) => {
   }
   syncChipStates();
   persistFilters();
-  renderCollection();
+  scheduleRender(true);
 });
 
 document.getElementById("clearFilters").addEventListener("click", () => {
   filters = defaultFilters();
   persistFilters();
   syncFilterControls();
-  renderCollection();
+  scheduleRender(true);
 });
 
 document.getElementById("printPdf").addEventListener("click", async () => {
@@ -167,9 +188,11 @@ document.getElementById("importJson").addEventListener("change", async (event) =
     const merged = await mergeImportedGames(games, incoming);
     games = merged.games;
     saveGames();
-    renderCollection();
+    scheduleRender(true);
     if (!merged.added && !merged.updated) setStatus("importNothing");
     else setStatus("importJsonDone", false, { added: merged.added, updated: merged.updated });
+    backfillHowtoVideos();
+    backfillExpansionFlags();
   } catch {
     setStatus("importInvalid", true);
   } finally {
@@ -203,7 +226,7 @@ document.getElementById("importBggCsv").addEventListener("change", async (event)
     const merged = await mergeImportedGames(games, fetched, { keepLocalSale: true });
     games = merged.games;
     saveGames();
-    renderCollection();
+    scheduleRender(true);
     setStatus("importBggDone", false, { added: merged.added });
   } catch (error) {
     const key =
@@ -252,14 +275,14 @@ sortKeyEl.addEventListener("change", () => {
   sortDir = SORT_DEFAULTS[sortKey];
   persistSort();
   updateSortButton();
-  renderCollection();
+  scheduleRender(true);
 });
 
 sortDirBtn.addEventListener("click", () => {
   sortDir = sortDir === "asc" ? "desc" : "asc";
   persistSort();
   updateSortButton();
-  renderCollection();
+  scheduleRender(true);
 });
 
 async function runSearch(query) {
@@ -361,7 +384,7 @@ async function addGame(hit) {
     const game = await loadGame(id);
     games.push({ ...game, id, forSale: false, addedAt: Date.now() });
     saveGames();
-    renderCollection();
+    scheduleRender(true);
     setStatus("addedToCollection", false, { name: game.name });
   } catch (error) {
     const key =
@@ -370,7 +393,34 @@ async function addGame(hit) {
   }
 }
 
+function scheduleFilterRender() {
+  window.clearTimeout(filterRenderTimer);
+  filterRenderTimer = window.setTimeout(() => {
+    filterRenderTimer = 0;
+    scheduleRender(true);
+  }, FILTER_RENDER_MS);
+}
+
+function scheduleRender(immediate = false) {
+  if (immediate) {
+    window.clearTimeout(filterRenderTimer);
+    filterRenderTimer = 0;
+    if (renderFrame) {
+      window.cancelAnimationFrame(renderFrame);
+      renderFrame = 0;
+    }
+    renderCollection();
+    return;
+  }
+  if (renderFrame) return;
+  renderFrame = window.requestAnimationFrame(() => {
+    renderFrame = 0;
+    renderCollection();
+  });
+}
+
 function renderCollection() {
+  const token = ++renderToken;
   const visible = games.filter(matchesFilters).sort(compareGames);
   countEl.textContent = countText(visible.length, games.length);
   collection.replaceChildren();
@@ -388,7 +438,21 @@ function renderCollection() {
     collection.append(empty);
     return;
   }
-  visible.forEach((game) => collection.append(gameCard(game)));
+
+  let index = 0;
+  const appendBatch = () => {
+    if (token !== renderToken) return;
+    const frag = document.createDocumentFragment();
+    const end = Math.min(index + RENDER_BATCH, visible.length);
+    for (; index < end; index += 1) {
+      frag.append(gameCard(visible[index]));
+    }
+    collection.append(frag);
+    if (index < visible.length) {
+      window.requestAnimationFrame(appendBatch);
+    }
+  };
+  appendBatch();
 }
 
 function countText(shown, total) {
@@ -700,7 +764,7 @@ function gameCard(game) {
   saleToggle.addEventListener("click", () => {
     game.forSale = !game.forSale;
     saveGames();
-    renderCollection();
+    scheduleRender(true);
     setStatus(game.forSale ? "markedForSale" : "unmarkedForSale", false, { name: game.name });
   });
   const remove = document.createElement("button");
@@ -710,7 +774,7 @@ function gameCard(game) {
   remove.addEventListener("click", () => {
     games = games.filter((item) => item.id !== game.id);
     saveGames();
-    renderCollection();
+    scheduleRender(true);
     setStatus("removedFromCollection", false, { name: game.name });
   });
   const actionButtons = document.createElement("div");
@@ -757,63 +821,101 @@ function howtoQr(game) {
   link.rel = "noopener noreferrer";
   link.title = t("howtoTitle", { name: game.name });
   link.setAttribute("aria-label", t("howtoAria", { name: game.name }));
+  link.dataset.qrText = game.howtoVideo;
   wrap.append(label, link);
+  if (qrObserver) qrObserver.observe(link);
+  else fillHowtoQr(link);
+  return wrap;
+}
+
+function fillHowtoQr(link) {
+  if (!link || link.dataset.qrReady === "1" || typeof QRCode === "undefined") return;
+  const text = link.dataset.qrText;
+  if (!text) return;
   try {
     new QRCode(link, {
-      text: game.howtoVideo,
+      text,
       width: 104,
       height: 104,
       colorDark: "#14120f",
       colorLight: "#f6f0e6",
       correctLevel: QRCode.CorrectLevel.M,
     });
+    link.dataset.qrReady = "1";
   } catch {
-    return null;
+    /* skip broken QR */
   }
-  return wrap;
 }
 
+let howtoBackfillBusy = false;
+let expansionBackfillBusy = false;
+
 async function backfillHowtoVideos() {
+  if (howtoBackfillBusy) return;
   const missing = games.filter((game) => game.howtoVideoVersion !== HOWTO_VIDEO_VERSION);
   if (!missing.length) return;
-  let changed = false;
-  for (const game of missing) {
-    try {
-      game.howtoVideo = await loadHowtoVideoForGame(game.id);
-    } catch {
-      game.howtoVideo = null;
+  howtoBackfillBusy = true;
+  let dirty = 0;
+  try {
+    for (let i = 0; i < missing.length; i += 1) {
+      const game = missing[i];
+      if (!games.includes(game)) continue;
+      try {
+        game.howtoVideo = await loadHowtoVideoForGame(game.id);
+      } catch {
+        game.howtoVideo = null;
+      }
+      game.howtoVideoVersion = HOWTO_VIDEO_VERSION;
+      dirty += 1;
+      if (dirty % BACKFILL_SAVE_EVERY === 0) {
+        saveGames();
+        scheduleRender();
+      }
+      if (i < missing.length - 1) await wait(180);
     }
-    game.howtoVideoVersion = HOWTO_VIDEO_VERSION;
-    changed = true;
-    renderCollection();
+    if (dirty) {
+      saveGames();
+      scheduleRender();
+    }
+  } finally {
+    howtoBackfillBusy = false;
   }
-  if (changed) saveGames();
 }
 
 async function backfillExpansionFlags() {
+  if (expansionBackfillBusy) return;
   const missing = games.filter((game) => !("isExpansion" in game));
   if (!missing.length) return;
-  let changed = false;
-  for (const game of missing) {
-    if (String(game.url || "").includes("/boardgameexpansion/")) {
-      game.isExpansion = true;
-      changed = true;
-      continue;
+  expansionBackfillBusy = true;
+  let dirty = 0;
+  try {
+    for (let i = 0; i < missing.length; i += 1) {
+      const game = missing[i];
+      if (!games.includes(game)) continue;
+      if (String(game.url || "").includes("/boardgameexpansion/")) {
+        game.isExpansion = true;
+      } else {
+        try {
+          const fresh = await loadGame(game.id);
+          game.isExpansion = Boolean(fresh.isExpansion);
+          if (fresh.url) game.url = fresh.url;
+        } catch {
+          game.isExpansion = false;
+        }
+        if (i < missing.length - 1) await wait(350);
+      }
+      dirty += 1;
+      if (dirty % BACKFILL_SAVE_EVERY === 0) {
+        saveGames();
+        scheduleRender();
+      }
     }
-    try {
-      const fresh = await loadGame(game.id);
-      game.isExpansion = Boolean(fresh.isExpansion);
-      if (fresh.url) game.url = fresh.url;
-    } catch {
-      game.isExpansion = false;
+    if (dirty) {
+      saveGames();
+      scheduleRender();
     }
-    changed = true;
-    renderCollection();
-    await wait(350);
-  }
-  if (changed) {
-    saveGames();
-    renderCollection();
+  } finally {
+    expansionBackfillBusy = false;
   }
 }
 
@@ -827,6 +929,8 @@ function coverImage(game) {
   const image = document.createElement("img");
   image.className = "cover";
   image.alt = t("coverAlt", { name: game.name });
+  image.loading = "lazy";
+  image.decoding = "async";
   image.src = src;
   image.referrerPolicy = "no-referrer";
   image.addEventListener("error", () => {

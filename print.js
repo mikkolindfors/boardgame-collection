@@ -9,48 +9,43 @@ const A4_MM_H = 297;
 async function printCollectionCards(gameList) {
   const root = document.getElementById("printRoot");
   if (!root) return;
-  root.replaceChildren();
+  cleanupPrintRoot();
   root.classList.add("print-layout");
   document.body.classList.add("is-printing");
 
   const chunks = chunkList(gameList, PRINT_PER_PAGE);
-  for (const chunk of chunks) {
-    const fronts = padCards(chunk, PRINT_PER_PAGE);
-    root.append(buildPrintPage(fronts, "front"));
-    root.append(buildPrintPage(reverseRows(fronts, PRINT_COLS), "back"));
+  const JsPDF = window.jspdf?.jsPDF;
+  const canPdf = typeof html2canvas === "function" && typeof JsPDF === "function";
+
+  if (!canPdf) {
+    for (const chunk of chunks) {
+      const fronts = padCards(chunk, PRINT_PER_PAGE);
+      root.append(buildPrintPage(fronts, "front"));
+      root.append(buildPrintPage(reverseRows(fronts, PRINT_COLS), "back"));
+    }
+    await waitForPrintAssets(root);
+    window.print();
+    return;
   }
 
-  await waitForPrintAssets(root);
-
   try {
-    await downloadPrintPdf(root);
+    await downloadPrintPdfChunked(root, chunks, JsPDF);
     cleanupPrintRoot();
   } catch {
+    root.replaceChildren();
+    for (const chunk of chunks) {
+      const fronts = padCards(chunk, PRINT_PER_PAGE);
+      root.append(buildPrintPage(fronts, "front"));
+      root.append(buildPrintPage(reverseRows(fronts, PRINT_COLS), "back"));
+    }
+    await waitForPrintAssets(root);
     window.print();
   }
 }
 
-async function downloadPrintPdf(root) {
-  const JsPDF = window.jspdf?.jsPDF;
-  if (typeof html2canvas !== "function" || typeof JsPDF !== "function") {
-    throw new Error("pdfUnavailable");
-  }
-
+async function downloadPrintPdfChunked(root, chunks, JsPDF) {
   document.body.classList.add("is-pdf-exporting");
-  proxyPrintImages(root);
-  await waitForPrintAssets(root);
-
-  const pages = [...root.querySelectorAll(".print-page")];
-  if (!pages.length) throw new Error("pdfUnavailable");
-
   root.style.width = `${A4_PX_W}px`;
-  for (const page of pages) {
-    page.style.width = `${A4_PX_W}px`;
-    page.style.height = `${A4_PX_H}px`;
-    page.style.minHeight = `${A4_PX_H}px`;
-    page.style.maxHeight = `${A4_PX_H}px`;
-  }
-  await waitFrames(2);
 
   const filename = `lautapelikokoelma-${new Date().toISOString().slice(0, 10)}.pdf`;
   const pdf = new JsPDF({
@@ -59,10 +54,21 @@ async function downloadPrintPdf(root) {
     orientation: "portrait",
     compress: true,
   });
+  let pdfPage = 0;
 
-  try {
-    for (let i = 0; i < pages.length; i += 1) {
-      const canvas = await html2canvas(pages[i], {
+  for (const chunk of chunks) {
+    root.replaceChildren();
+    const fronts = padCards(chunk, PRINT_PER_PAGE);
+    const frontPage = buildPrintPage(fronts, "front");
+    const backPage = buildPrintPage(reverseRows(fronts, PRINT_COLS), "back");
+    root.append(frontPage, backPage);
+    proxyPrintImages(root);
+    await waitForPrintAssets(root);
+    sizePrintPages([frontPage, backPage]);
+    await waitFrames(2);
+
+    for (const page of [frontPage, backPage]) {
+      const canvas = await html2canvas(page, {
         scale: 2,
         useCORS: true,
         allowTaint: false,
@@ -77,20 +83,23 @@ async function downloadPrintPdf(root) {
         scrollX: 0,
         scrollY: 0,
       });
-      if (i > 0) pdf.addPage("a4", "portrait");
-      const img = canvas.toDataURL("image/jpeg", 0.93);
+      if (pdfPage > 0) pdf.addPage("a4", "portrait");
+      const img = canvas.toDataURL("image/jpeg", 0.92);
       pdf.addImage(img, "JPEG", 0, 0, A4_MM_W, A4_MM_H, undefined, "FAST");
+      pdfPage += 1;
+      page.remove();
     }
-    pdf.save(filename);
-  } finally {
-    document.body.classList.remove("is-pdf-exporting");
-    root.style.width = "";
-    pages.forEach((page) => {
-      page.style.width = "";
-      page.style.height = "";
-      page.style.minHeight = "";
-      page.style.maxHeight = "";
-    });
+  }
+
+  pdf.save(filename);
+}
+
+function sizePrintPages(pages) {
+  for (const page of pages) {
+    page.style.width = `${A4_PX_W}px`;
+    page.style.height = `${A4_PX_H}px`;
+    page.style.minHeight = `${A4_PX_H}px`;
+    page.style.maxHeight = `${A4_PX_H}px`;
   }
 }
 
