@@ -7,6 +7,26 @@ const sortKeyEl = document.getElementById("sortKey");
 const sortDirBtn = document.getElementById("sortDir");
 
 const STORAGE_KEY = "boardgames";
+const FILTERS_KEY = "bg-filters";
+const PLAYER_RANGES = {
+  "1": [1, 1],
+  "2": [2, 2],
+  "2-4": [2, 4],
+  "5-6": [5, 6],
+  "7+": [7, 99],
+};
+const RANGE_FIELDS = [
+  "playtimeMin",
+  "playtimeMax",
+  "weightMin",
+  "weightMax",
+  "yearMin",
+  "yearMax",
+  "ratingMin",
+  "ratingMax",
+  "rankMin",
+  "rankMax",
+];
 const SORT_DEFAULTS = {
   added: "desc",
   name: "asc",
@@ -19,6 +39,7 @@ const SORT_DEFAULTS = {
 };
 
 let games = loadGames();
+let filters = loadFilters();
 let sortKey = validSortKey(localStorage.getItem("bg-sort-key"));
 let sortDir = localStorage.getItem("bg-sort-dir") === "asc" ? "asc" : "desc";
 let results = [];
@@ -28,7 +49,36 @@ let searchSerial = 0;
 
 sortKeyEl.value = sortKey;
 updateSortButton();
+syncFilterControls();
 renderCollection();
+backfillHowtoVideos();
+
+document.querySelector(".filters").addEventListener("input", (event) => {
+  const bound = event.target.dataset.bound;
+  if (!bound) return;
+  filters[bound] = event.target.value;
+  persistFilters();
+  renderCollection();
+});
+
+document.querySelector(".filters").addEventListener("click", (event) => {
+  const chip = event.target.closest(".chip");
+  if (!chip) return;
+  const selected = new Set(filters.players);
+  if (selected.has(chip.dataset.id)) selected.delete(chip.dataset.id);
+  else selected.add(chip.dataset.id);
+  filters.players = [...selected];
+  chip.setAttribute("aria-pressed", selected.has(chip.dataset.id) ? "true" : "false");
+  persistFilters();
+  renderCollection();
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+  filters = defaultFilters();
+  persistFilters();
+  syncFilterControls();
+  renderCollection();
+});
 
 searchInput.addEventListener("input", () => {
   window.clearTimeout(searchTimer);
@@ -82,21 +132,14 @@ async function runSearch(query) {
   const serial = ++searchSerial;
   showSuggestionMessage("Haetaan…");
   try {
-    const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-    const payload = await response.json().catch(() => ({}));
+    const ownedIds = new Set(games.map((game) => String(game.id)));
+    results = (await searchGames(query)).filter((game) => !ownedIds.has(String(game.id)));
     if (serial !== searchSerial || searchInput.value.trim() !== query) return;
-    if (!response.ok) throw new Error(payload.error || "Haku epäonnistui");
-    results = Array.isArray(payload) ? payload : [];
     activeIndex = results.length ? 0 : -1;
     renderSuggestions();
-  } catch (error) {
+  } catch {
     if (serial !== searchSerial) return;
-    const offline = error instanceof TypeError;
-    showSuggestionMessage(
-      offline
-        ? "Haku ei onnistu. Käynnistä sivu komennolla python3 server.py"
-        : "Haku epäonnistui. Yritä uudelleen."
-    );
+    showSuggestionMessage("Haku epäonnistui. Yritä hetken päästä uudelleen.");
   }
 }
 
@@ -109,20 +152,19 @@ function renderSuggestions() {
     return;
   }
   results.forEach((game, index) => {
-    const owned = games.some((item) => item.id === String(game.id));
     const button = document.createElement("button");
     button.type = "button";
     button.className = "suggestion";
     button.setAttribute("role", "option");
     button.setAttribute("aria-selected", index === activeIndex ? "true" : "false");
     if (index === activeIndex) button.classList.add("active");
-    button.append(thumb(game), suggestionCopy(game, owned));
+    button.append(thumb(game), suggestionCopy(game));
     button.addEventListener("click", () => addGame(game));
     suggestions.append(button);
   });
 }
 
-function suggestionCopy(game, owned) {
+function suggestionCopy(game) {
   const copy = document.createElement("span");
   copy.className = "suggestion-copy";
   const name = document.createElement("span");
@@ -130,9 +172,7 @@ function suggestionCopy(game, owned) {
   name.textContent = game.name;
   const meta = document.createElement("span");
   meta.className = "suggestion-year";
-  meta.textContent = [game.year, owned ? "jo kokoelmassa" : "lisää kokoelmaan"]
-    .filter(Boolean)
-    .join(" · ");
+  meta.textContent = [game.year, "lisää kokoelmaan"].filter(Boolean).join(" · ");
   copy.append(name, meta);
   return copy;
 }
@@ -184,9 +224,7 @@ async function addGame(hit) {
   }
   setStatus(`Haetaan pelin ${hit.name} tiedot…`);
   try {
-    const response = await fetch(`/api/game/${encodeURIComponent(id)}`);
-    const game = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(game.error || "Pelin tietojen haku epäonnistui");
+    const game = await loadGame(id);
     games.push({ ...game, id, addedAt: Date.now() });
     saveGames();
     renderCollection();
@@ -197,17 +235,134 @@ async function addGame(hit) {
 }
 
 function renderCollection() {
-  const sorted = games.slice().sort(compareGames);
-  countEl.textContent = games.length === 1 ? "1 peli" : `${games.length} peliä`;
+  const visible = games.filter(matchesFilters).sort(compareGames);
+  countEl.textContent = countText(visible.length, games.length);
   collection.replaceChildren();
-  if (!sorted.length) {
+  if (!games.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
     empty.textContent = "Kokoelma on tyhjä. Hae omistamasi peli yläpuolelta ja lisää se.";
     collection.append(empty);
     return;
   }
-  sorted.forEach((game) => collection.append(gameCard(game)));
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Yksikään peli ei sovi rajauksiin.";
+    collection.append(empty);
+    return;
+  }
+  visible.forEach((game) => collection.append(gameCard(game)));
+}
+
+function countText(shown, total) {
+  const totalLabel = total === 1 ? "1 peli" : `${total} peliä`;
+  if (shown === total) return totalLabel;
+  return `Näytetään ${shown} / ${totalLabel}`;
+}
+
+function matchesFilters(game) {
+  const query = filters.name.trim().toLocaleLowerCase("fi");
+  if (query && !(game.name || "").toLocaleLowerCase("fi").includes(query)) return false;
+  if (!matchesPlayerFilter(game)) return false;
+  if (!overlapsBounds(game.minPlaytime, game.maxPlaytime, filters.playtimeMin, filters.playtimeMax)) {
+    return false;
+  }
+  if (!inBounds(game.weight, filters.weightMin, filters.weightMax)) return false;
+  if (!inBounds(game.year, filters.yearMin, filters.yearMax)) return false;
+  if (!inBounds(game.rating, filters.ratingMin, filters.ratingMax)) return false;
+  if (!inBounds(game.rank, filters.rankMin, filters.rankMax)) return false;
+  return true;
+}
+
+function matchesPlayerFilter(game) {
+  if (!filters.players.length) return true;
+  const min = game.minPlayers ?? game.maxPlayers;
+  const max = game.maxPlayers ?? game.minPlayers;
+  if (min == null || max == null) return false;
+  return filters.players.some((id) => {
+    const [low, high] = PLAYER_RANGES[id];
+    return max >= low && min <= high;
+  });
+}
+
+function overlapsBounds(gameMin, gameMax, rawLow, rawHigh) {
+  const [low, high] = bounds(rawLow, rawHigh);
+  if (low == null && high == null) return true;
+  const min = gameMin ?? gameMax;
+  const max = gameMax ?? gameMin;
+  if (min == null || max == null) return false;
+  return max >= (low ?? -Infinity) && min <= (high ?? Infinity);
+}
+
+function inBounds(value, rawLow, rawHigh) {
+  const [low, high] = bounds(rawLow, rawHigh);
+  if (low == null && high == null) return true;
+  if (value == null) return false;
+  if (low != null && value < low) return false;
+  if (high != null && value > high) return false;
+  return true;
+}
+
+function bounds(rawLow, rawHigh) {
+  let low = parseBound(rawLow);
+  let high = parseBound(rawHigh);
+  if (low != null && high != null && low > high) [low, high] = [high, low];
+  return [low, high];
+}
+
+function parseBound(value) {
+  if (value == null || String(value).trim() === "") return null;
+  const number = Number(String(value).trim().replace(",", "."));
+  return Number.isFinite(number) ? number : null;
+}
+
+function defaultFilters() {
+  return {
+    name: "",
+    players: [],
+    playtimeMin: "",
+    playtimeMax: "",
+    weightMin: "",
+    weightMax: "",
+    yearMin: "",
+    yearMax: "",
+    ratingMin: "",
+    ratingMax: "",
+    rankMin: "",
+    rankMax: "",
+  };
+}
+
+function loadFilters() {
+  const filters = defaultFilters();
+  try {
+    const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || "{}");
+    if (typeof saved.name === "string") filters.name = saved.name.slice(0, 80);
+    if (Array.isArray(saved.players)) {
+      filters.players = saved.players.filter((id) => PLAYER_RANGES[id]);
+    }
+    for (const key of RANGE_FIELDS) {
+      if (typeof saved[key] === "string") filters[key] = saved[key].slice(0, 12);
+    }
+  } catch {
+    return defaultFilters();
+  }
+  return filters;
+}
+
+function persistFilters() {
+  localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
+}
+
+function syncFilterControls() {
+  document.getElementById("filterName").value = filters.name;
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", filters.players.includes(chip.dataset.id) ? "true" : "false");
+  });
+  for (const key of RANGE_FIELDS) {
+    document.getElementById(key).value = filters[key];
+  }
 }
 
 function gameCard(game) {
@@ -284,6 +439,9 @@ function gameCard(game) {
     content.append(tags);
   }
 
+  const howto = howtoQr(game);
+  if (howto) content.append(howto);
+
   const actions = document.createElement("div");
   actions.className = "card-actions";
   const link = document.createElement("a");
@@ -306,6 +464,52 @@ function gameCard(game) {
   content.append(actions);
   card.append(coverLink, content);
   return card;
+}
+
+function howtoQr(game) {
+  if (!game.howtoVideo || typeof QRCode === "undefined") return null;
+  const wrap = document.createElement("div");
+  wrap.className = "howto";
+  const label = document.createElement("span");
+  label.className = "howto-label";
+  label.textContent = "Näin pelataan";
+  const link = document.createElement("a");
+  link.className = "howto-qr";
+  link.href = game.howtoVideo;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.title = `${game.name}: näin pelataan`;
+  link.setAttribute("aria-label", `${game.name}, avaa how to play -video`);
+  wrap.append(label, link);
+  try {
+    new QRCode(link, {
+      text: game.howtoVideo,
+      width: 104,
+      height: 104,
+      colorDark: "#14120f",
+      colorLight: "#f6f0e6",
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+  } catch {
+    return null;
+  }
+  return wrap;
+}
+
+async function backfillHowtoVideos() {
+  const missing = games.filter((game) => !("howtoVideo" in game));
+  if (!missing.length) return;
+  let changed = false;
+  for (const game of missing) {
+    try {
+      game.howtoVideo = await loadHowtoVideoForGame(game.id);
+    } catch {
+      game.howtoVideo = null;
+    }
+    changed = true;
+    renderCollection();
+  }
+  if (changed) saveGames();
 }
 
 function coverImage(game) {

@@ -40,12 +40,76 @@
   </div>
 </header>
 <main>
+  <section class="filters" aria-label="Rajaa kokoelmaa">
+    <div class="filters-head">
+      <h2>Rajaa kokoelmaa</h2>
+      <button id="clearFilters" type="button">Tyhjennä rajaukset</button>
+    </div>
+    <label class="filter-field">Nimi
+      <input id="filterName" class="filter-input" data-bound="name" type="search" placeholder="Rajaa nimellä" autocomplete="off">
+    </label>
+    <div class="filter-group">
+      <span id="playersLabel">Pelaajat</span>
+      <div class="chips" role="group" aria-labelledby="playersLabel">
+        <button type="button" class="chip" data-group="players" data-id="1" aria-pressed="false">1</button>
+        <button type="button" class="chip" data-group="players" data-id="2" aria-pressed="false">2</button>
+        <button type="button" class="chip" data-group="players" data-id="2-4" aria-pressed="false">2–4</button>
+        <button type="button" class="chip" data-group="players" data-id="5-6" aria-pressed="false">5–6</button>
+        <button type="button" class="chip" data-group="players" data-id="7+" aria-pressed="false">7+</button>
+      </div>
+      <p class="hint">Peli näytetään, jos se sopii valittuun määrään. Useampi valinta näyttää pelit, jotka sopivat johonkin niistä.</p>
+    </div>
+    <div class="range-grid">
+      <fieldset>
+        <legend>Peliaika, min</legend>
+        <div class="range-inputs">
+          <input id="playtimeMin" class="filter-input" data-bound="playtimeMin" type="text" inputmode="numeric" placeholder="min" aria-label="Peliaika vähintään">
+          <span aria-hidden="true">–</span>
+          <input id="playtimeMax" class="filter-input" data-bound="playtimeMax" type="text" inputmode="numeric" placeholder="max" aria-label="Peliaika enintään">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Vaikeustaso, 1–5</legend>
+        <div class="range-inputs">
+          <input id="weightMin" class="filter-input" data-bound="weightMin" type="text" inputmode="decimal" placeholder="min" aria-label="Vaikeustaso vähintään">
+          <span aria-hidden="true">–</span>
+          <input id="weightMax" class="filter-input" data-bound="weightMax" type="text" inputmode="decimal" placeholder="max" aria-label="Vaikeustaso enintään">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Julkaisuvuosi</legend>
+        <div class="range-inputs">
+          <input id="yearMin" class="filter-input" data-bound="yearMin" type="text" inputmode="numeric" placeholder="min" aria-label="Julkaisuvuosi vähintään">
+          <span aria-hidden="true">–</span>
+          <input id="yearMax" class="filter-input" data-bound="yearMax" type="text" inputmode="numeric" placeholder="max" aria-label="Julkaisuvuosi enintään">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Arvosana</legend>
+        <div class="range-inputs">
+          <input id="ratingMin" class="filter-input" data-bound="ratingMin" type="text" inputmode="decimal" placeholder="min" aria-label="Arvosana vähintään">
+          <span aria-hidden="true">–</span>
+          <input id="ratingMax" class="filter-input" data-bound="ratingMax" type="text" inputmode="decimal" placeholder="max" aria-label="Arvosana enintään">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>BGG-sijoitus</legend>
+        <div class="range-inputs">
+          <input id="rankMin" class="filter-input" data-bound="rankMin" type="text" inputmode="numeric" placeholder="min" aria-label="Sijoitus vähintään">
+          <span aria-hidden="true">–</span>
+          <input id="rankMax" class="filter-input" data-bound="rankMax" type="text" inputmode="numeric" placeholder="max" aria-label="Sijoitus enintään">
+        </div>
+      </fieldset>
+    </div>
+  </section>
   <p id="status" class="status" role="status"></p>
   <div id="collection" class="game-grid"></div>
 </main>
 <footer>
   <p>Kokoelma tallentuu tähän selaimeen. Pelitiedot: <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a>.</p>
 </footer>
+<script src="qrcode.min.js"></script>
+<script src="bgg.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
