@@ -865,18 +865,19 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 
 .print-root.print-layout .print-card--back {
   padding: 2.4mm;
-  gap: 1.3mm;
+  gap: 1.1mm;
   position: relative;
 }
 
-.print-root.print-layout .print-card--back.has-qr {
-  padding-right: 15mm;
+.print-root.print-layout .print-card--back.has-qr .print-meta-row,
+.print-root.print-layout .print-card--back.has-qr .print-designers {
+  padding-right: 14mm;
 }
 
 .print-root.print-layout .print-qr-corner {
   position: absolute;
-  top: 3mm;
-  right: 2.2mm;
+  top: 2.2mm;
+  right: 2mm;
   z-index: 2;
 }
 
@@ -950,8 +951,7 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 }
 
 .print-root.print-layout .print-facts .fact,
-.print-root.print-layout .print-meta-row .fact,
-.print-root.print-layout .print-tag {
+.print-root.print-layout .print-meta-row .fact {
   display: inline-flex;
   align-items: center;
   gap: 1mm;
@@ -987,18 +987,45 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 }
 
 .print-root.print-layout .print-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8mm;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55mm;
+  width: 100%;
+}
+
+.print-root.print-layout .print-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45mm;
+  min-width: 0;
+  padding: 0.35mm 0.55mm;
+  border-radius: 999px;
+  border: 0.2mm solid #d7c4a4;
+  background: #fff;
+  color: #000;
+  font-size: 1.85mm;
+  line-height: 1.1;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.print-root.print-layout .print-tag .icon {
+  width: 2.1mm;
+  height: 2.1mm;
+  flex: 0 0 auto;
 }
 
 .print-root.print-layout .print-description {
   flex: 1 1 auto;
+  width: 100%;
   min-height: 0;
   margin-top: auto;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 10;
+  -webkit-line-clamp: 12;
   -webkit-box-orient: vertical;
 }
 
