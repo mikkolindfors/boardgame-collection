@@ -291,7 +291,8 @@ select {
   height: 56px;
   flex: 0 0 auto;
   border-radius: 6px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
   background: #3a3128;
 }
 
@@ -339,8 +340,9 @@ main { padding-bottom: 40px; }
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
+  object-position: center;
+  background: #2a241e;
 }
 
 .cover-fallback {
