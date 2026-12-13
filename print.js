@@ -289,7 +289,7 @@ function printBackCard(game) {
   if (game.categories?.length) {
     const tags = document.createElement("div");
     tags.className = "print-tags";
-    game.categories.slice(0, 8).forEach((category) => {
+    game.categories.slice(0, 4).forEach((category) => {
       const tag = document.createElement("span");
       tag.className = "print-tag";
       tag.title = category;

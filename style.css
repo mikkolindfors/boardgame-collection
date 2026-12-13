@@ -997,7 +997,7 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 .print-root.print-layout .print-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6mm;
+  gap: 0.7mm 1mm;
   width: 100%;
 }
 
@@ -1008,15 +1008,17 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 .print-root.print-layout .print-tag {
   display: inline-block;
   box-sizing: border-box;
-  max-width: calc(25% - 0.5mm);
-  padding: 0.45mm 1mm;
+  flex: 0 0 calc(50% - 0.5mm);
+  max-width: calc(50% - 0.5mm);
+  padding: 0.5mm 1.2mm;
   border-radius: 999px;
   border: 0.2mm solid #d7c4a4;
   background: #fff;
   color: #000;
-  font-size: 1.65mm;
-  line-height: 1.15;
+  font-size: 1.9mm;
+  line-height: 1.2;
   font-weight: 650;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
