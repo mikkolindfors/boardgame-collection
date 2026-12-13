@@ -726,7 +726,7 @@ function gameCard(game) {
     game.categories.forEach((category) => {
       const tag = document.createElement("span");
       tag.className = "tag";
-      tag.append(iconEl("category"), document.createTextNode(category));
+      tag.textContent = category;
       tags.append(tag);
     });
     content.append(tags);

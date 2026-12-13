@@ -242,32 +242,39 @@ function printBackCard(game) {
   accent.className = "print-accent";
   card.append(accent);
 
+  const header = document.createElement("div");
+  header.className = "print-back-header";
+
+  const meta = document.createElement("div");
+  meta.className = "print-meta-row";
+  const year = metaChip("year", game.year ? String(game.year) : null, "fact");
+  if (year) meta.append(year);
+  header.append(meta);
+
   if (game.howtoVideo && typeof QRCode !== "undefined") {
     const qrWrap = document.createElement("div");
-    qrWrap.className = "print-qr print-qr-corner";
+    qrWrap.className = "print-qr";
     const qrTarget = document.createElement("div");
     qrWrap.append(qrTarget);
     try {
       new QRCode(qrTarget, {
         text: game.howtoVideo,
-        width: 52,
-        height: 52,
+        width: 48,
+        height: 48,
         colorDark: "#000000",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M,
       });
-      card.append(qrWrap);
+      header.append(qrWrap);
       card.classList.add("has-qr");
     } catch {
       /* skip broken QR */
     }
   }
 
-  const meta = document.createElement("div");
-  meta.className = "print-meta-row";
-  const year = metaChip("year", game.year ? String(game.year) : null, "fact");
-  if (year) meta.append(year);
-  if (meta.childElementCount) card.append(meta);
+  if (meta.childElementCount || header.querySelector(".print-qr")) {
+    card.append(header);
+  }
 
   if (game.designers?.length) {
     const designers = document.createElement("p");
@@ -286,7 +293,7 @@ function printBackCard(game) {
       const tag = document.createElement("span");
       tag.className = "print-tag";
       tag.title = category;
-      tag.append(iconEl("category"), document.createTextNode(category));
+      tag.textContent = category;
       tags.append(tag);
     });
     card.append(tags);
