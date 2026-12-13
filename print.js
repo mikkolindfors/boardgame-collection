@@ -104,11 +104,32 @@ function sizePrintPages(pages) {
 }
 
 function proxyPrintImages(root) {
-  root.querySelectorAll(".print-cover img").forEach((img) => {
-    const src = img.getAttribute("src");
-    if (!src || src.includes("wsrv.nl") || src.includes("images.weserv.nl")) return;
-    img.crossOrigin = "anonymous";
-    img.src = `https://wsrv.nl/?url=${encodeURIComponent(src)}&n=-1`;
+  root.querySelectorAll(".print-cover[data-cover-src]").forEach((cover) => {
+    let src = cover.dataset.coverSrc;
+    if (!src) return;
+    if (!src.includes("wsrv.nl") && !src.includes("images.weserv.nl")) {
+      src = `https://wsrv.nl/?url=${encodeURIComponent(src)}&n=-1`;
+    }
+    cover.dataset.coverSrc = src;
+    cover.style.backgroundImage = `url("${cssUrl(src)}")`;
+  });
+}
+
+function cssUrl(src) {
+  return String(src).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function preloadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve();
+      return;
+    }
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+    image.src = src;
   });
 }
 
@@ -167,11 +188,9 @@ function printFrontCard(game) {
   cover.className = "print-cover";
   const src = game.image || game.thumbnail;
   if (src) {
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = "";
-    img.referrerPolicy = "no-referrer";
-    cover.append(img);
+    // background-size:contain — html2canvas ignores object-fit on <img>
+    cover.dataset.coverSrc = src;
+    cover.style.backgroundImage = `url("${cssUrl(src)}")`;
   } else {
     const mark = document.createElement("span");
     mark.className = "print-cover-fallback";
@@ -291,8 +310,11 @@ function printDecimal(value) {
 
 function waitForPrintAssets(root) {
   const images = [...root.querySelectorAll("img")];
-  return Promise.all(
-    images.map(
+  const covers = [...root.querySelectorAll(".print-cover[data-cover-src]")].map(
+    (cover) => cover.dataset.coverSrc
+  );
+  return Promise.all([
+    ...images.map(
       (img) =>
         new Promise((resolve) => {
           if (img.complete && img.naturalWidth) {
@@ -302,8 +324,9 @@ function waitForPrintAssets(root) {
           img.addEventListener("load", resolve, { once: true });
           img.addEventListener("error", resolve, { once: true });
         })
-    )
-  ).then(() => waitFrames(2));
+    ),
+    ...covers.map((src) => preloadImage(src)),
+  ]).then(() => waitFrames(2));
 }
 
 function waitFrames(count = 1) {

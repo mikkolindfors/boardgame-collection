@@ -890,21 +890,17 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  background: #e8dcc8;
-}
-
-.print-root.print-layout .print-cover img,
-.print-root.print-layout .print-cover-fallback {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  background-color: #e8dcc8;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
 }
 
 .print-root.print-layout .print-cover-fallback {
   display: grid;
   place-items: center;
+  width: 100%;
+  height: 100%;
   font-size: 12mm;
   font-weight: 700;
   color: #8c6230;
