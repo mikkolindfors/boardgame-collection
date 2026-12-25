@@ -5,7 +5,7 @@ const STRINGS = {
     documentTitle: "Lautapelikokoelmani",
     brand: "Lautapelikokoelmani",
     subtitle:
-      "Kun pelikokoelma on kohtalainen tai suuri ja pelit ovat kaapissa piilossa, on vaikea muistaa, mitä pelejä omistaa ja mitä voi pelata senhetkisellä porukalla. Pelikortit auttavat etsimään ja muistamaan, mitä kokoelmasta löytyy. Valmista ratkaisua tähän ei löytynyt, joten tein sen itse.",
+      "Kun pelikokoelma on kohtalainen tai suuri ja pelit ovat kaapissa piilossa, on vaikea muistaa, mitä pelejä omistaa ja mitä voi pelata sen hetkisellä porukalla. Pelikortit auttavat etsimään ja muistamaan, mitä kokoelmasta löytyy. Valmista ratkaisua tähän ei löytynyt, joten tein sen itse.",
     pdfTip:
       "Etsi peliä ja lisää se kokoelmaan. Tiedot täydentyvät BoardGameGeekistä. Voit hakea pelejä sivulla tai tulostaa pelikortit PDF-napilla. Kortit sopivat 66 × 93 mm suojiin. Korteilla voi pelata myös Timeline-peliä.",
     language: "Kieli",
