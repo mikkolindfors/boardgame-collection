@@ -126,8 +126,13 @@ h1, h2, p { margin: 0; }
 .subtitle, .subtitle-note, .count, footer, .designers, .description, .description-toggle { color: var(--muted); }
 
 .subtitle,
-.subtitle-note {
+.subtitle-note,
+.privacy {
   max-width: none;
+}
+
+.header-copy a {
+  color: var(--gold);
 }
 
 .count {
@@ -183,7 +188,7 @@ h1, h2, p { margin: 0; }
   outline: none;
 }
 
-#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .bgg-link:focus-visible, .bgg-powered:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .view-btn:focus-visible, .description-toggle:focus-visible {
+#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .bgg-link:focus-visible, .header-copy a:focus-visible, .bgg-powered:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .view-btn:focus-visible, .description-toggle:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
@@ -841,7 +846,6 @@ footer a { color: var(--gold); }
 .privacy {
   display: grid;
   gap: 8px;
-  max-width: 72ch;
   color: var(--muted);
 }
 

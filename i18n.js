@@ -85,8 +85,8 @@ const STRINGS = {
     importNothing: "Ei uusia pelejä tuotavaksi.",
     importInvalid: "Tiedostoa ei voitu lukea.",
     importMissingObjectId: "CSV:stä puuttuu objectid-sarake.",
-    footerBefore: "Kokoelma tallentuu tähän selaimeen. Siirrä se laitteiden välillä viennillä. Pelitiedot:",
-    footerAfter: ".",
+    savedNoteBefore: "Kokoelma tallentuu tähän selaimeen. Siirrä se laitteiden välillä viennillä. Pelitiedot:",
+    savedNoteAfter: ".",
     privacyTitle: "Tietosuojaseloste",
     privacyLocal:
       "Pelikokoelma, kieli, järjestys, näkymä ja rajaukset tallentuvat vain tähän selaimeen. Niitä ei lähetetä sivun ylläpitäjälle.",
@@ -210,8 +210,8 @@ const STRINGS = {
     importNothing: "No new games to import.",
     importInvalid: "Could not read that file.",
     importMissingObjectId: "CSV is missing the objectid column.",
-    footerBefore: "Your collection is saved in this browser. Transfer it between devices with export. Game data:",
-    footerAfter: ".",
+    savedNoteBefore: "Your collection is saved in this browser. Transfer it between devices with export. Game data:",
+    savedNoteAfter: ".",
     privacyTitle: "Privacy notice",
     privacyLocal:
       "Your collection, language, sort order, view, and filters are stored only in this browser. They are not sent to the site owner.",
