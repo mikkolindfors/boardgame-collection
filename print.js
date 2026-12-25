@@ -238,6 +238,7 @@ function printFrontCard(game) {
       game.rating != null ? printDecimal(game.rating) : null,
       "fact"
     ),
+    expansionFact(game),
   ]
     .filter(Boolean)
     .forEach((item) => facts.append(item));
@@ -328,6 +329,18 @@ function printBackCard(game) {
   }
 
   return card;
+}
+
+function expansionFact(game) {
+  const isExpansion =
+    Boolean(game?.isExpansion) ||
+    String(game?.url || "").includes("/boardgameexpansion/");
+  if (!isExpansion) return null;
+  const item = document.createElement("li");
+  item.className = "fact";
+  item.dataset.fact = "expansion";
+  item.textContent = t("expansionBadge");
+  return item;
 }
 
 function printDecimal(value) {
