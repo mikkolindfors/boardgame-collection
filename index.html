@@ -10,14 +10,6 @@
 <div class="top-bar">
   <div class="top-bar-inner">
     <h1 data-i18n="brand">Lautapelikokoelmani</h1>
-  </div>
-</div>
-<header>
-  <div class="header-top">
-    <div class="header-copy">
-      <p class="subtitle" data-i18n="subtitle">Kun pelikokoelma on kohtalainen tai suuri ja pelit ovat kaapissa piilossa, on vaikea muistaa, mitä pelejä omistaa ja mitä voi pelata sen hetkisellä porukalla. Pelikortit auttavat etsimään ja muistamaan, mitä kokoelmasta löytyy. Valmista ratkaisua tähän ei löytynyt, joten tein sen itse.</p>
-      <p class="subtitle-note" data-i18n="pdfTip">Etsi peliä ja lisää se kokoelmaan. Tiedot täydentyvät BoardGameGeekistä. Voit hakea pelejä sivulla tai tulostaa pelikortit PDF-napilla. Kortit sopivat 66 × 93 mm suojiin. Korteilla voi pelata myös Timeline-peliä.</p>
-    </div>
     <div class="meta-controls">
       <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="Kieli">
         <button type="button" class="lang-btn" data-lang="fi" aria-pressed="true">FI</button>
@@ -36,14 +28,21 @@
       </div>
     </div>
   </div>
+</div>
+<header>
+  <div class="header-copy">
+    <p class="subtitle" data-i18n="subtitle">Kun pelikokoelma on kohtalainen tai suuri ja pelit ovat kaapissa piilossa, on vaikea muistaa, mitä pelejä omistaa ja mitä voi pelata sen hetkisellä porukalla. Pelikortit auttavat etsimään ja muistamaan, mitä kokoelmasta löytyy. Valmista ratkaisua tähän ei löytynyt, joten tein sen itse.</p>
+    <p class="subtitle-note" data-i18n="pdfTip">Etsi peliä ja lisää se kokoelmaan. Tiedot täydentyvät BoardGameGeekistä. Voit hakea pelejä sivulla tai tulostaa pelikortit PDF-napilla. Kortit sopivat 66 × 93 mm suojiin. Korteilla voi pelata myös Timeline-peliä.</p>
+  </div>
   <div class="toolbar">
-    <div class="search-wrapper">
-      <label class="sr-only" for="searchInput" data-i18n="searchLabel">Hae lautapeliä</label>
+    <div class="search-wrapper toolbar-field">
+      <label class="toolbar-label" for="searchInput" data-i18n="searchAddLabel">Hae ja lisää</label>
       <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Hae lautapeliä, esimerkiksi Wingspan" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
       <div id="suggestions" class="suggestions" role="listbox" hidden></div>
     </div>
-    <div class="sort-controls">
-      <label for="sortKey"><span data-i18n="sortLabel">Lajittele</span>
+    <div class="sort-controls toolbar-field">
+      <label class="toolbar-label" for="sortKey" data-i18n="sortLabel">Järjestä</label>
+      <div class="sort-row">
         <select id="sortKey">
           <option value="added" data-i18n-option="sortAdded">Lisäysajankohta</option>
           <option value="name" data-i18n-option="sortName">Nimi</option>
@@ -53,9 +52,12 @@
           <option value="players" data-i18n-option="sortPlayers">Pelaajamäärä</option>
           <option value="playtime" data-i18n-option="sortPlaytime">Peliaika</option>
         </select>
-      </label>
-      <button id="sortDir" type="button">Laskeva</button>
-      <div class="view-switch" role="group" data-i18n-aria="viewLabel" aria-label="Näkymä">
+        <button id="sortDir" type="button">Laskeva</button>
+      </div>
+    </div>
+    <div class="view-field toolbar-field">
+      <span class="toolbar-label" id="viewLabel" data-i18n="viewLabel">Näkymä</span>
+      <div class="view-switch" role="group" aria-labelledby="viewLabel">
         <button type="button" class="view-btn" data-view="cards" aria-pressed="true" data-i18n="viewCards">Kortit</button>
         <button type="button" class="view-btn" data-view="list" aria-pressed="false" data-i18n="viewList">Lista</button>
       </div>

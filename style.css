@@ -44,8 +44,11 @@ footer {
 .top-bar-inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: 44px;
   padding: 8px 0;
+  flex-wrap: wrap;
 }
 
 .top-bar h1 {
@@ -60,23 +63,15 @@ header {
   padding: 18px 0 16px;
 }
 
-.header-top, .toolbar, .title-row, .card-actions, .facts {
+.toolbar, .title-row, .card-actions, .facts {
   display: flex;
   gap: 16px;
-}
-
-.header-top {
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
 }
 
 .header-copy {
   display: grid;
   gap: 6px;
-  min-width: min(100%, 28rem);
-  flex: 1 1 18rem;
+  width: 100%;
 }
 
 .meta-controls {
@@ -188,7 +183,7 @@ h1, h2, p { margin: 0; }
 
 .subtitle,
 .subtitle-note {
-  max-width: 72ch;
+  max-width: none;
 }
 
 .count {
@@ -206,16 +201,33 @@ h1, h2, p { margin: 0; }
   align-items: center;
 }
 
-.toolbar { align-items: end; margin-top: 22px; }
+.toolbar {
+  align-items: end;
+  margin-top: 22px;
+}
 
-.search-wrapper { position: relative; flex: 1; }
+.toolbar-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.toolbar-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.search-wrapper { position: relative; flex: 1 1 16rem; }
 
 #searchInput, select, #sortDir, .suggestion, .remove-btn, .bgg-link {
   font: inherit;
   color: inherit;
 }
 
-#searchInput, select, #sortDir {
+#searchInput, select, #sortDir, .view-switch {
+  box-sizing: border-box;
+  height: 48px;
   border: 1px solid var(--line);
   background-color: var(--bg-elevated);
   border-radius: 12px;
@@ -223,7 +235,7 @@ h1, h2, p { margin: 0; }
 
 #searchInput {
   width: 100%;
-  padding: 14px 16px;
+  padding: 0 16px;
   outline: none;
 }
 
@@ -232,21 +244,33 @@ h1, h2, p { margin: 0; }
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
 
-.sort-controls { display: flex; gap: 8px; align-items: end; }
+.sort-controls { min-width: 16rem; }
+
+.sort-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.view-field { flex: 0 0 auto; }
 
 .view-switch {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
   padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(30, 26, 22, 0.72);
+  background: var(--bg-elevated);
 }
 
 .view-btn {
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 9px;
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -260,25 +284,28 @@ h1, h2, p { margin: 0; }
   color: var(--gold);
 }
 
-.sort-controls label, .sr-only {
-  display: grid;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 0.85rem;
+select, #sortDir {
+  padding: 0 14px;
+  text-align: center;
 }
-
-select, #sortDir { padding: 12px 14px; }
 
 select {
   appearance: none;
-  padding: 12px 42px 12px 14px;
+  min-width: 11rem;
+  padding: 0 42px 0 14px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b7ab9b' d='M4.2 6.2 8 10l3.8-3.8L13 7.4 8 12.4 3 7.4z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 12px;
 }
 
-#sortDir { cursor: pointer; min-width: 7.5rem; }
+#sortDir {
+  cursor: pointer;
+  min-width: 7.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .suggestions {
   position: absolute;
@@ -875,13 +902,15 @@ footer a { color: var(--gold); }
 }
 
 @media (max-width: 720px) {
-  .header-top, .toolbar, .sort-controls { display: grid; }
+  .toolbar, .sort-row { display: grid; }
+  .top-bar-inner { align-items: flex-start; }
   .meta-controls {
     justify-content: flex-start;
     margin-left: 0;
+    width: 100%;
   }
-  #sortDir { width: 100%; }
-  .view-switch { width: 100%; }
+  .sort-controls, .view-field, .search-wrapper { width: 100%; }
+  #sortDir, select, .view-switch { width: 100%; }
   .view-btn { flex: 1; }
   .game-card--list .card-actions {
     margin-left: 0;
