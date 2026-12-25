@@ -291,16 +291,42 @@ document.querySelector(".view-switch").addEventListener("click", (event) => {
 async function runSearch(query) {
   const serial = ++searchSerial;
   showSuggestionMessage(t("searching"));
-  try {
-    const ownedIds = new Set(games.map((game) => String(game.id)));
-    results = (await searchGames(query)).filter((game) => !ownedIds.has(String(game.id)));
-    if (serial !== searchSerial || searchInput.value.trim() !== query) return;
-    activeIndex = results.length ? 0 : -1;
+  const ownedIds = new Set(games.map((game) => String(game.id)));
+  const stillCurrent = () =>
+    serial === searchSerial && searchInput.value.trim() === query;
+
+  const showHits = (hits, { keepSearchingIfEmpty = false } = {}) => {
+    if (!stillCurrent()) return false;
+    results = hits.filter((game) => !ownedIds.has(String(game.id)));
+    if (!results.length && keepSearchingIfEmpty) return false;
+    activeIndex = results.length
+      ? Math.min(Math.max(activeIndex, 0), results.length - 1)
+      : -1;
     renderSuggestions();
+    fillSuggestionImages(serial, query);
+    return true;
+  };
+
+  try {
+    const merged = await searchGames(query, {
+      onPartial: (partial) => showHits(partial, { keepSearchingIfEmpty: true }),
+    });
+    if (!stillCurrent()) return;
+    showHits(merged);
   } catch {
     if (serial !== searchSerial) return;
     showSuggestionMessage(t("searchFailed"));
   }
+}
+
+function fillSuggestionImages(serial, query) {
+  const pending = results.filter((game) => !game.image);
+  if (!pending.length) return;
+  enrichSearchImages(pending).then(() => {
+    if (serial !== searchSerial || searchInput.value.trim() !== query) return;
+    if (suggestions.hidden || !results.length) return;
+    renderSuggestions();
+  });
 }
 
 function renderSuggestions() {

@@ -55,21 +55,20 @@ function parseProxyJson(text) {
   return data;
 }
 
-async function searchGames(query) {
+async function searchGames(query, { onPartial } = {}) {
   const trimmed = String(query || "").trim();
   if (!trimmed) return [];
 
-  const [bggResults, recommendResults] = await Promise.all([
-    searchBggGames(trimmed).catch(() => []),
-    searchRecommendGames(trimmed).catch(() => []),
-  ]);
+  const bggPromise = searchBggGames(trimmed).catch(() => []);
+  const recommendPromise = searchRecommendGames(trimmed).catch(() => []);
 
-  const merged = mergeSearchResults(bggResults, recommendResults).slice(0, 8);
-  await Promise.race([
-    enrichSearchImages(merged),
-    wait(2500),
-  ]);
-  return merged;
+  const bggResults = await bggPromise;
+  if (bggResults.length && typeof onPartial === "function") {
+    onPartial(bggResults.slice(0, 8));
+  }
+
+  const recommendResults = await recommendPromise;
+  return mergeSearchResults(bggResults, recommendResults).slice(0, 8);
 }
 
 async function searchBggGames(query) {
@@ -115,12 +114,18 @@ async function searchRecommendGames(query) {
 }
 
 function mergeSearchResults(primary, secondary) {
-  const seen = new Set();
+  const seen = new Map();
   const out = [];
   for (const list of [primary, secondary]) {
     for (const game of list) {
-      if (!game?.id || seen.has(game.id)) continue;
-      seen.add(game.id);
+      if (!game?.id) continue;
+      const existing = seen.get(game.id);
+      if (existing) {
+        if (!existing.image && game.image) existing.image = game.image;
+        if (existing.year == null && game.year != null) existing.year = game.year;
+        continue;
+      }
+      seen.set(game.id, game);
       out.push(game);
     }
   }
@@ -142,10 +147,6 @@ async function enrichSearchImages(games) {
       }
     })
   );
-}
-
-function wait(ms) {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 async function loadGame(id) {
