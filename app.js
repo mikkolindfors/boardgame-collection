@@ -36,6 +36,7 @@ let games = loadGames();
 let filters = loadFilters();
 let sortKey = validSortKey(localStorage.getItem("bg-sort-key"));
 let sortDir = localStorage.getItem("bg-sort-dir") === "asc" ? "asc" : "desc";
+let collectionView = localStorage.getItem("bg-view") === "list" ? "list" : "cards";
 let results = [];
 let activeIndex = -1;
 let searchTimer = 0;
@@ -65,6 +66,7 @@ const qrObserver =
 sortKeyEl.value = sortKey;
 applyStaticTranslations();
 updateSortButton();
+syncViewButtons();
 syncFilterControls();
 renderCollection();
 backfillHowtoVideos();
@@ -80,6 +82,7 @@ document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const previousError = statusEl.classList.contains("error");
   setLang(button.dataset.lang);
   updateSortButton();
+  syncViewButtons();
   updateSliderLabels();
   refreshStatsLabels();
   if (previousStatus) setStatus(previousStatus, previousError, previousStatusVars);
@@ -285,6 +288,15 @@ sortDirBtn.addEventListener("click", () => {
   scheduleRender(true);
 });
 
+document.querySelector(".view-switch").addEventListener("click", (event) => {
+  const button = event.target.closest(".view-btn");
+  if (!button || button.dataset.view === collectionView) return;
+  collectionView = button.dataset.view === "list" ? "list" : "cards";
+  localStorage.setItem("bg-view", collectionView);
+  syncViewButtons();
+  scheduleRender(true);
+});
+
 async function runSearch(query) {
   const serial = ++searchSerial;
   showSuggestionMessage(t("searching"));
@@ -422,7 +434,10 @@ function scheduleRender(immediate = false) {
 function renderCollection() {
   const token = ++renderToken;
   const visible = games.filter(matchesFilters).sort(compareGames);
+  const listView = collectionView === "list";
   countEl.textContent = countText(visible.length, games.length);
+  collection.classList.toggle("game-list", listView);
+  collection.classList.toggle("game-grid", !listView);
   collection.replaceChildren();
   if (!games.length) {
     const empty = document.createElement("p");
@@ -440,10 +455,11 @@ function renderCollection() {
   }
 
   let index = 0;
+  const batchSize = listView ? 80 : RENDER_BATCH;
   const appendBatch = () => {
     if (token !== renderToken) return;
     const frag = document.createDocumentFragment();
-    const end = Math.min(index + RENDER_BATCH, visible.length);
+    const end = Math.min(index + batchSize, visible.length);
     for (; index < end; index += 1) {
       frag.append(gameCard(visible[index]));
     }
@@ -648,17 +664,11 @@ function formatSliderValue(value, decimals) {
 }
 
 function gameCard(game) {
+  const listView = collectionView === "list";
   const card = document.createElement("article");
-  card.className = "game-card";
+  card.className = listView ? "game-card game-card--list" : "game-card";
   if (game.forSale) card.classList.add("is-for-sale");
   if (game.isExpansion) card.classList.add("is-expansion");
-
-  const coverLink = document.createElement("a");
-  coverLink.className = "cover-link";
-  coverLink.href = game.url;
-  coverLink.target = "_blank";
-  coverLink.rel = "noopener noreferrer";
-  coverLink.append(coverImage(game));
 
   const content = document.createElement("div");
   content.className = "game-content";
@@ -666,7 +676,17 @@ function gameCard(game) {
   const titleRow = document.createElement("div");
   titleRow.className = "title-row";
   const title = document.createElement("h2");
-  title.textContent = game.name;
+  if (listView) {
+    const titleLink = document.createElement("a");
+    titleLink.className = "list-title-link";
+    titleLink.href = game.url;
+    titleLink.target = "_blank";
+    titleLink.rel = "noopener noreferrer";
+    titleLink.textContent = game.name;
+    title.append(titleLink);
+  } else {
+    title.textContent = game.name;
+  }
   titleRow.append(title);
   if (game.year) {
     const year = metaChip("year", String(game.year), "year");
@@ -710,7 +730,7 @@ function gameCard(game) {
   content.append(titleRow);
   content.append(rating);
   if (facts.childElementCount) content.append(facts);
-  if (game.designers?.length) {
+  if (!listView && game.designers?.length) {
     const designers = document.createElement("p");
     designers.className = "designers";
     designers.append(
@@ -719,8 +739,8 @@ function gameCard(game) {
     );
     content.append(designers);
   }
-  if (game.description) content.append(descriptionBlock(game.description));
-  if (game.categories?.length) {
+  if (!listView && game.description) content.append(descriptionBlock(game.description));
+  if (!listView && game.categories?.length) {
     const tags = document.createElement("div");
     tags.className = "tags";
     game.categories.forEach((category) => {
@@ -732,8 +752,10 @@ function gameCard(game) {
     content.append(tags);
   }
 
-  const howto = howtoQr(game);
-  if (howto) content.append(howto);
+  if (!listView) {
+    const howto = howtoQr(game);
+    if (howto) content.append(howto);
+  }
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
@@ -769,7 +791,16 @@ function gameCard(game) {
   actionButtons.append(saleToggle, remove);
   actions.append(link, actionButtons);
   content.append(actions);
-  card.append(coverLink, content);
+  if (!listView) {
+    const coverLink = document.createElement("a");
+    coverLink.className = "cover-link";
+    coverLink.href = game.url;
+    coverLink.target = "_blank";
+    coverLink.rel = "noopener noreferrer";
+    coverLink.append(coverImage(game));
+    card.append(coverLink);
+  }
+  card.append(content);
   return card;
 }
 
@@ -965,6 +996,13 @@ function sortValue(game) {
     default:
       return game.addedAt ?? 0;
   }
+}
+
+function syncViewButtons() {
+  document.querySelectorAll(".view-btn").forEach((button) => {
+    const active = button.dataset.view === collectionView;
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 }
 
 function updateSortButton() {
