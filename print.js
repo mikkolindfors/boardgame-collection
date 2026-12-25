@@ -1,10 +1,15 @@
-const PRINT_COLS = 4;
-const PRINT_ROWS = 4;
+const PRINT_COLS = 3;
+const PRINT_ROWS = 3;
 const PRINT_PER_PAGE = PRINT_COLS * PRINT_ROWS;
 const A4_PX_W = 794;
 const A4_PX_H = 1123;
 const A4_MM_W = 210;
 const A4_MM_H = 297;
+const CARD_MM_W = 63.5;
+const CARD_MM_H = 88.9;
+const CARD_GAP_MM = 3;
+const PX_PER_MM_X = A4_PX_W / A4_MM_W;
+const PX_PER_MM_Y = A4_PX_H / A4_MM_H;
 
 async function printCollectionCards(gameList) {
   const root = document.getElementById("printRoot");
@@ -95,11 +100,23 @@ async function downloadPrintPdfChunked(root, chunks, JsPDF) {
 }
 
 function sizePrintPages(pages) {
+  const cardW = CARD_MM_W * PX_PER_MM_X;
+  const cardH = CARD_MM_H * PX_PER_MM_Y;
+  const gapX = CARD_GAP_MM * PX_PER_MM_X;
+  const gapY = CARD_GAP_MM * PX_PER_MM_Y;
   for (const page of pages) {
     page.style.width = `${A4_PX_W}px`;
     page.style.height = `${A4_PX_H}px`;
     page.style.minHeight = `${A4_PX_H}px`;
     page.style.maxHeight = `${A4_PX_H}px`;
+    page.style.padding = "0";
+    page.style.gap = `${gapY}px ${gapX}px`;
+    page.style.gridTemplateColumns = `repeat(${PRINT_COLS}, ${cardW}px)`;
+    page.style.gridTemplateRows = `repeat(${PRINT_ROWS}, ${cardH}px)`;
+    page.querySelectorAll(".print-card").forEach((card) => {
+      card.style.width = `${cardW}px`;
+      card.style.height = `${cardH}px`;
+    });
   }
 }
 

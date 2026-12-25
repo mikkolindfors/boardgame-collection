@@ -914,11 +914,13 @@ body.is-pdf-exporting .print-root.print-layout {
   box-sizing: border-box;
   width: 210mm;
   height: 297mm;
-  padding: 7mm;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 2.5mm;
+  grid-template-columns: repeat(3, 63.5mm);
+  grid-template-rows: repeat(3, 88.9mm);
+  justify-content: center;
+  align-content: center;
+  gap: 3mm;
   background: #f3ebe0;
   page-break-after: always;
   break-after: page;
@@ -928,8 +930,7 @@ body.is-pdf-exporting .print-root.print-layout {
 body.is-pdf-exporting .print-root.print-layout .print-page {
   width: 794px;
   height: 1123px;
-  padding: 26px;
-  gap: 10px;
+  padding: 0;
 }
 
 .print-root.print-layout .print-page:last-child {
@@ -940,7 +941,8 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 .print-root.print-layout .print-card {
   box-sizing: border-box;
   overflow: hidden;
-  height: 100%;
+  width: 63.5mm;
+  height: 88.9mm;
   min-height: 0;
   border: 0.35mm solid #d7c4a4;
   border-radius: 2.4mm;
