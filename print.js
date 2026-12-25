@@ -218,16 +218,9 @@ function printFrontCard(game) {
   const body = document.createElement("div");
   body.className = "print-body";
 
-  const titleRow = document.createElement("div");
-  titleRow.className = "print-title-row";
   const name = document.createElement("h3");
   name.className = "print-name";
   name.textContent = game.name;
-  titleRow.append(name);
-  if (game.year) {
-    const year = metaChip("year", String(game.year), "fact");
-    titleRow.append(year);
-  }
 
   const facts = document.createElement("ul");
   facts.className = "print-facts facts";
@@ -245,11 +238,12 @@ function printFrontCard(game) {
       game.rating != null ? printDecimal(game.rating) : null,
       "fact"
     ),
+    factItem("year", game.year ? String(game.year) : null, "fact"),
   ]
     .filter(Boolean)
     .forEach((item) => facts.append(item));
 
-  body.append(titleRow, facts);
+  body.append(name, facts);
   card.append(cover, body);
   return card;
 }
@@ -277,8 +271,8 @@ function printBackCard(game) {
     try {
       new QRCode(qrTarget, {
         text: game.howtoVideo,
-        width: 128,
-        height: 128,
+        width: 180,
+        height: 180,
         colorDark: "#000000",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M,
