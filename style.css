@@ -92,62 +92,6 @@ header {
   background: rgba(30, 26, 22, 0.72);
 }
 
-.site-stats {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.stat-btn,
-.stat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(30, 26, 22, 0.72);
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.stat-btn {
-  cursor: pointer;
-}
-
-.stat-btn:hover:not(:disabled) {
-  border-color: rgba(226, 177, 90, 0.45);
-  color: var(--gold);
-}
-
-.stat-btn[aria-pressed="true"] {
-  color: var(--gold);
-  border-color: rgba(226, 177, 90, 0.45);
-}
-
-.stat-btn:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.stat-icon {
-  display: inline-grid;
-  width: 1em;
-  height: 1em;
-  place-items: center;
-  color: inherit;
-}
-
-.stat-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .lang-btn {
   min-width: 2.5rem;
   padding: 6px 10px;
@@ -239,7 +183,7 @@ h1, h2, p { margin: 0; }
   outline: none;
 }
 
-#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .stat-btn:focus-visible, .bgg-link:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .view-btn:focus-visible, .description-toggle:focus-visible {
+#searchInput:focus, select:focus, #sortDir:focus, .filter-input:focus, .remove-btn:focus-visible, .sale-btn:focus-visible, .bgg-link:focus-visible, .bgg-powered:focus-visible, .suggestion:focus-visible, .chip:focus-visible, #clearFilters:focus-visible, #printPdf:focus-visible, .lang-btn:focus-visible, .view-btn:focus-visible, .description-toggle:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(226, 177, 90, 0.25);
 }
@@ -886,8 +830,38 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
   font-size: 1.05rem;
 }
 
-footer { padding: 8px 0 32px; font-size: 0.9rem; }
+footer {
+  display: grid;
+  gap: 14px;
+  padding: 8px 0 32px;
+  font-size: 0.9rem;
+}
 footer a { color: var(--gold); }
+
+.privacy {
+  display: grid;
+  gap: 8px;
+  max-width: 72ch;
+  color: var(--muted);
+}
+
+.privacy h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.bgg-powered {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 8px;
+}
+
+.bgg-powered img {
+  display: block;
+  width: 200px;
+  height: auto;
+}
 
 .sr-only {
   position: absolute;

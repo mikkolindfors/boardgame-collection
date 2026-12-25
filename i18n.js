@@ -9,12 +9,6 @@ const STRINGS = {
     pdfTip:
       "Etsi peliä ja lisää se kokoelmaan. Tiedot täydentyvät BoardGameGeekistä. Voit hakea pelejä sivulla tai tulostaa pelikortit PDF-napilla. Kortit sopivat 66 × 93 mm suojiin. Korteilla voi pelata myös Timeline-peliä.",
     language: "Kieli",
-    thumbTitle: "Anna peukku tälle sivulle",
-    thumbGivenTitle: "Poista peukku",
-    thumbAria: "Anna peukku, peukkuja {count}",
-    thumbGivenAria: "Poista peukku, peukkuja {count}",
-    visitorsTitle: "Sivun käyttäjiä",
-    visitorsAria: "Sivun käyttäjiä {count}",
     searchLabel: "Hae lautapeliä",
     searchAddLabel: "Hae ja lisää",
     searchPlaceholder: "Hae lautapeliä, esimerkiksi Wingspan",
@@ -93,6 +87,15 @@ const STRINGS = {
     importMissingObjectId: "CSV:stä puuttuu objectid-sarake.",
     footerBefore: "Kokoelma tallentuu tähän selaimeen. Siirrä se laitteiden välillä viennillä. Pelitiedot:",
     footerAfter: ".",
+    privacyTitle: "Tietosuojaseloste",
+    privacyLocal:
+      "Pelikokoelma, kieli, järjestys, näkymä ja rajaukset tallentuvat vain tähän selaimeen. Niitä ei lähetetä sivun ylläpitäjälle.",
+    privacySearch:
+      "Kun haet tai lisäät pelejä, selaimesi ottaa yhteyden BoardGameGeekiin, recommend.gamesiin ja julkisiin välityspalveluihin. Kansikuvat ja alatunnisteen Powered by BGG -logo ladataan BoardGameGeekin kuvapalvelusta. Näissä yhteyksissä palvelut näkevät IP-osoitteesi.",
+    privacyHost:
+      "Sivu julkaistaan GitHub Pagesissa. GitHub voi käsitellä palvelimen lokitietoja, kuten IP-osoitetta. Sivulla ei ole kävijäseurantaa eikä mainoksia.",
+    privacyClear:
+      "Voit poistaa selaimeen tallennetut tiedot tyhjentämällä tämän sivuston tiedot selaimen asetuksista.",
     searching: "Haetaan…",
     searchFailed: "Haku epäonnistui. Yritä hetken päästä uudelleen.",
     noResults: "Ei tuloksia",
@@ -132,12 +135,6 @@ const STRINGS = {
     pdfTip:
       "Search for a game and add it to your collection. Details are filled in from BoardGameGeek. You can search on the page or print game cards with the PDF button. The cards fit 66 × 93 mm sleeves. You can also play a Timeline game with the cards.",
     language: "Language",
-    thumbTitle: "Give this page a thumbs up",
-    thumbGivenTitle: "Remove thumbs up",
-    thumbAria: "Give a thumbs up, {count} thumbs",
-    thumbGivenAria: "Remove thumbs up, {count} thumbs",
-    visitorsTitle: "People who used this page",
-    visitorsAria: "{count} people used this page",
     searchLabel: "Search for a board game",
     searchAddLabel: "Search and add",
     searchPlaceholder: "Search for a board game, for example Wingspan",
@@ -215,6 +212,15 @@ const STRINGS = {
     importMissingObjectId: "CSV is missing the objectid column.",
     footerBefore: "Your collection is saved in this browser. Transfer it between devices with export. Game data:",
     footerAfter: ".",
+    privacyTitle: "Privacy notice",
+    privacyLocal:
+      "Your collection, language, sort order, view, and filters are stored only in this browser. They are not sent to the site owner.",
+    privacySearch:
+      "When you search for or add games, your browser contacts BoardGameGeek, recommend.games, and public proxy services. Cover images and the Powered by BGG logo in the footer are loaded from BoardGameGeek’s image service. Those services can see your IP address.",
+    privacyHost:
+      "The site is published on GitHub Pages. GitHub may process server log data such as IP addresses. The site has no visitor tracking and no ads.",
+    privacyClear:
+      "You can delete the data stored in this browser by clearing this site’s data in your browser settings.",
     searching: "Searching…",
     searchFailed: "Search failed. Please try again in a moment.",
     noResults: "No results",

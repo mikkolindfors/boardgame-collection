@@ -16,16 +16,6 @@
         <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
       </div>
       <p id="count" class="count"></p>
-      <div class="site-stats">
-        <button id="thumbBtn" type="button" class="stat-btn" aria-pressed="false" aria-label="Anna peukku">
-          <span class="stat-icon" data-icon="thumb"></span>
-          <span id="thumbCount">–</span>
-        </button>
-        <span id="visitorStat" class="stat-pill" aria-label="Käyttäjiä">
-          <span class="stat-icon" data-icon="visitors"></span>
-          <span id="visitorCount">–</span>
-        </span>
-      </div>
     </div>
   </div>
 </div>
@@ -163,7 +153,17 @@
   <div id="collection" class="game-grid"></div>
 </main>
 <footer>
-  <p><span data-i18n="footerBefore">Kokoelma tallentuu tähän selaimeen. Pelitiedot:</span> <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a><span data-i18n="footerAfter">.</span></p>
+  <p><span data-i18n="footerBefore">Kokoelma tallentuu tähän selaimeen. Siirrä se laitteiden välillä viennillä. Pelitiedot:</span> <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">BoardGameGeek</a><span data-i18n="footerAfter">.</span></p>
+  <section class="privacy" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" data-i18n="privacyTitle">Tietosuojaseloste</h2>
+    <p data-i18n="privacyLocal">Pelikokoelma, kieli, järjestys, näkymä ja rajaukset tallentuvat vain tähän selaimeen. Niitä ei lähetetä sivun ylläpitäjälle.</p>
+    <p data-i18n="privacySearch">Kun haet tai lisäät pelejä, selaimesi ottaa yhteyden BoardGameGeekiin, recommend.gamesiin ja julkisiin välityspalveluihin. Kansikuvat ja alatunnisteen Powered by BGG -logo ladataan BoardGameGeekin kuvapalvelusta. Näissä yhteyksissä palvelut näkevät IP-osoitteesi.</p>
+    <p data-i18n="privacyHost">Sivu julkaistaan GitHub Pagesissa. GitHub voi käsitellä palvelimen lokitietoja, kuten IP-osoitetta. Sivulla ei ole kävijäseurantaa eikä mainoksia.</p>
+    <p data-i18n="privacyClear">Voit poistaa selaimeen tallennetut tiedot tyhjentämällä tämän sivuston tiedot selaimen asetuksista.</p>
+  </section>
+  <a class="bgg-powered" href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">
+    <img src="https://cf.geekdo-images.com/HZy35cmzmmyV9BarSuk6ug__small/img/gbE7sulIurZE_Tx8EQJXnZSKI6w=/fit-in/200x150/filters:strip_icc()/pic7779581.png" srcset="https://cf.geekdo-images.com/HZy35cmzmmyV9BarSuk6ug__small@2x/img/MSrFIsaoHyEatUYGcahHXalaRmg=/fit-in/400x300/filters:strip_icc()/pic7779581.png 2x" alt="Powered by BoardGameGeek" width="200" height="59">
+  </a>
 </footer>
 <div id="printRoot" class="print-root" aria-hidden="true"></div>
 <script src="qrcode.min.js"></script>
@@ -174,7 +174,6 @@
 <script src="bgg.js"></script>
 <script src="print.js"></script>
 <script src="transfer.js"></script>
-<script src="stats.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

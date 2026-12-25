@@ -71,8 +71,6 @@ syncFilterControls();
 renderCollection();
 backfillHowtoVideos();
 backfillExpansionFlags();
-hydrateStatIcons();
-initSiteStats();
 
 document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const button = event.target.closest(".lang-btn");
@@ -84,7 +82,6 @@ document.querySelector(".lang-switch").addEventListener("click", (event) => {
   updateSortButton();
   syncViewButtons();
   updateSliderLabels();
-  refreshStatsLabels();
   if (previousStatus) setStatus(previousStatus, previousError, previousStatusVars);
   if (!suggestions.hidden) {
     if (results.length) renderSuggestions();
@@ -92,12 +89,6 @@ document.querySelector(".lang-switch").addEventListener("click", (event) => {
   }
   scheduleRender(true);
 });
-
-function hydrateStatIcons() {
-  document.querySelectorAll(".stat-icon[data-icon]").forEach((el) => {
-    el.innerHTML = ICONS[el.dataset.icon] || "";
-  });
-}
 
 document.querySelector(".filters").addEventListener("input", (event) => {
   const bound = event.target.dataset.bound;
