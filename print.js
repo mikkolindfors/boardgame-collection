@@ -238,7 +238,6 @@ function printFrontCard(game) {
       game.rating != null ? printDecimal(game.rating) : null,
       "fact"
     ),
-    factItem("year", game.year ? String(game.year) : null, "fact"),
   ]
     .filter(Boolean)
     .forEach((item) => facts.append(item));
@@ -286,6 +285,14 @@ function printBackCard(game) {
 
   const side = document.createElement("div");
   side.className = "print-back-side";
+
+  const year = factItem("year", game.year ? String(game.year) : null, "fact");
+  if (year) {
+    const yearFacts = document.createElement("ul");
+    yearFacts.className = "print-facts facts";
+    yearFacts.append(year);
+    side.append(yearFacts);
+  }
 
   if (game.designers?.length) {
     const designers = document.createElement("p");

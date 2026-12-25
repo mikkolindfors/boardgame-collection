@@ -67,7 +67,7 @@ header {
 
 .header-top {
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -186,11 +186,9 @@ h1, h2, p { margin: 0; }
 
 .subtitle, .subtitle-note, .count, footer, .designers, .description, .description-toggle { color: var(--muted); }
 
-.subtitle { max-width: 62ch; }
-
+.subtitle,
 .subtitle-note {
-  max-width: 62ch;
-  font-size: 0.9rem;
+  max-width: 72ch;
 }
 
 .count {
@@ -974,6 +972,10 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
   gap: 1mm;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.print-root.print-layout .print-back-side .print-facts {
+  justify-content: flex-start;
 }
 
 .print-root.print-layout .print-back-header .print-qr {

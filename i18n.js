@@ -4,8 +4,10 @@ const STRINGS = {
   fi: {
     documentTitle: "Lautapelikokoelmani",
     brand: "Lautapelikokoelmani",
-    subtitle: "Etsi peliä ja lisää se kokoelmaasi. Tiedot haetaan BoardGameGeekistä.",
-    pdfTip: "Lataa PDF-napilla voit tulostaa itsellesi pelikortit kokoelmastasi. Kortit sopivat 66 × 93 mm korttisuojiin.",
+    subtitle:
+      "Kun pelikokoelma on kohtalainen tai suuri ja pelit ovat kaapissa piilossa, on vaikea muistaa, mitä pelejä omistaa ja mitä voi pelata senhetkisellä porukalla. Pelikortit auttavat etsimään ja muistamaan, mitä kokoelmasta löytyy. Valmista ratkaisua tähän ei löytynyt, joten tein sen itse.",
+    pdfTip:
+      "Etsi peliä ja lisää se kokoelmaan. Tiedot täydentyvät BoardGameGeekistä. Voit hakea pelejä sivulla tai tulostaa pelikortit PDF-napilla. Kortit sopivat 66 × 93 mm suojiin. Korteilla voi pelata myös Timeline-peliä.",
     language: "Kieli",
     thumbTitle: "Anna peukku tälle sivulle",
     thumbGivenTitle: "Poista peukku",
@@ -124,8 +126,10 @@ const STRINGS = {
   en: {
     documentTitle: "My boardgame collection",
     brand: "My boardgame collection",
-    subtitle: "Search for a game and add it to your collection. Details come from BoardGameGeek.",
-    pdfTip: "Use Download PDF to print game cards from your collection. The cards fit 66 × 93 mm sleeves.",
+    subtitle:
+      "When a collection is medium or large and the games sit hidden in a cupboard, it is hard to remember what you own and what you can play with the current group. Collection cards make it easy to browse and recall what is on the shelf. Nothing like this was readily available, so I built it myself.",
+    pdfTip:
+      "Search for a game and add it to your collection. Details are filled in from BoardGameGeek. You can search on the page or print game cards with the PDF button. The cards fit 66 × 93 mm sleeves. You can also play a Timeline game with the cards.",
     language: "Language",
     thumbTitle: "Give this page a thumbs up",
     thumbGivenTitle: "Remove thumbs up",
