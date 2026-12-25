@@ -964,12 +964,14 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 .print-root.print-layout .print-back-header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 2.5mm;
-  margin-bottom: 0.8mm;
+  gap: 2.4mm;
+  margin-bottom: 1.4mm;
 }
 
-.print-root.print-layout .print-back-header .print-meta-row {
+.print-root.print-layout .print-back-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -1023,6 +1025,14 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
   background: linear-gradient(90deg, #8c6230, #e2b15a, #8c6230);
 }
 
+.print-root.print-layout .print-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1.4mm;
+  width: 100%;
+}
+
 .print-root.print-layout .print-name {
   margin: 0;
   font-size: 3.2mm;
@@ -1038,6 +1048,10 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
   overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+.print-root.print-layout .print-title-row .print-name {
+  min-width: 0;
 }
 
 .print-root.print-layout .print-facts {
@@ -1088,21 +1102,17 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 
 .print-root.print-layout .print-tags {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.7mm 1mm;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6mm;
   width: 100%;
 }
 
-.print-root.print-layout .print-card--back.has-qr .print-tags {
-  margin-top: 0.6mm;
-}
-
 .print-root.print-layout .print-tag {
-  display: inline-block;
+  display: block;
   box-sizing: border-box;
-  flex: 0 0 calc(50% - 0.5mm);
-  max-width: calc(50% - 0.5mm);
-  padding: 0.5mm 1.2mm;
+  width: 100%;
+  padding: 0.45mm 1.2mm;
   border-radius: 999px;
   border: 0.2mm solid #d7c4a4;
   background: #fff;
@@ -1136,8 +1146,8 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 .print-root.print-layout .print-qr img,
 .print-root.print-layout .print-qr canvas,
 .print-root.print-layout .print-qr table {
-  width: 10mm !important;
-  height: 10mm !important;
+  width: 20mm !important;
+  height: 20mm !important;
 }
 
 .print-root.print-layout .print-card .icon {

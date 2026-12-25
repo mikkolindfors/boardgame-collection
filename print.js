@@ -218,9 +218,16 @@ function printFrontCard(game) {
   const body = document.createElement("div");
   body.className = "print-body";
 
+  const titleRow = document.createElement("div");
+  titleRow.className = "print-title-row";
   const name = document.createElement("h3");
   name.className = "print-name";
   name.textContent = game.name;
+  titleRow.append(name);
+  if (game.year) {
+    const year = metaChip("year", String(game.year), "fact");
+    titleRow.append(year);
+  }
 
   const facts = document.createElement("ul");
   facts.className = "print-facts facts";
@@ -242,7 +249,7 @@ function printFrontCard(game) {
     .filter(Boolean)
     .forEach((item) => facts.append(item));
 
-  body.append(name, facts);
+  body.append(titleRow, facts);
   card.append(cover, body);
   return card;
 }
@@ -262,12 +269,6 @@ function printBackCard(game) {
   const header = document.createElement("div");
   header.className = "print-back-header";
 
-  const meta = document.createElement("div");
-  meta.className = "print-meta-row";
-  const year = metaChip("year", game.year ? String(game.year) : null, "fact");
-  if (year) meta.append(year);
-  header.append(meta);
-
   if (game.howtoVideo && typeof QRCode !== "undefined") {
     const qrWrap = document.createElement("div");
     qrWrap.className = "print-qr";
@@ -276,8 +277,8 @@ function printBackCard(game) {
     try {
       new QRCode(qrTarget, {
         text: game.howtoVideo,
-        width: 48,
-        height: 48,
+        width: 128,
+        height: 128,
         colorDark: "#000000",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M,
@@ -289,9 +290,8 @@ function printBackCard(game) {
     }
   }
 
-  if (meta.childElementCount || header.querySelector(".print-qr")) {
-    card.append(header);
-  }
+  const side = document.createElement("div");
+  side.className = "print-back-side";
 
   if (game.designers?.length) {
     const designers = document.createElement("p");
@@ -300,7 +300,7 @@ function printBackCard(game) {
       iconEl("designer"),
       document.createTextNode(game.designers.join(", "))
     );
-    card.append(designers);
+    side.append(designers);
   }
 
   if (game.categories?.length) {
@@ -313,8 +313,11 @@ function printBackCard(game) {
       tag.textContent = category;
       tags.append(tag);
     });
-    card.append(tags);
+    side.append(tags);
   }
+
+  if (side.childElementCount) header.append(side);
+  if (header.childElementCount) card.append(header);
 
   if (game.description) {
     const description = document.createElement("p");
