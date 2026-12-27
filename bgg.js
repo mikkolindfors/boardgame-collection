@@ -201,6 +201,7 @@ async function loadGeekdoGame(id) {
     howtoVideo: await resolveHowtoVideo(item, id),
     howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: isExpansionItem(item, url),
+    expandsIds: expandsIdsFromItem(item),
     url,
   };
 }
@@ -232,8 +233,23 @@ async function loadRecommendGame(id) {
     howtoVideo,
     howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: Boolean(item.is_expansion) || String(url).includes("/boardgameexpansion/"),
+    expandsIds: await loadExpandsIds(id).catch(() => []),
     url,
   };
+}
+
+function expandsIdsFromItem(item) {
+  return (item?.links?.expandsboardgame || [])
+    .map((link) => String(link?.objectid || ""))
+    .filter((id) => /^\d+$/.test(id));
+}
+
+async function loadExpandsIds(id) {
+  const thing = await fetchJson(
+    "https://api.geekdo.com/api/geekitems?" +
+      new URLSearchParams({ objectid: id, objecttype: "thing" })
+  );
+  return expandsIdsFromItem(thing.item || {});
 }
 
 function isExpansionItem(item, url) {

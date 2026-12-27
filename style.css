@@ -480,6 +480,13 @@ h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
 .fact[data-fact="age"] { color: #f0c08a; background: rgba(230, 150, 70, 0.12); }
 .fact[data-fact="weight"] { color: #d7c2ff; background: rgba(150, 120, 230, 0.12); }
 .fact[data-fact="rating"] { color: #f0d7a4; background: rgba(226, 177, 90, 0.14); }
+
+.fact.is-expansion-mod,
+.rating-chip.is-expansion-mod {
+  color: #f3d7ff;
+  background: rgba(196, 112, 232, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(214, 150, 245, 0.55);
+}
 .fact[data-fact="year"] { color: var(--gold); }
 .fact[data-fact="rank"] { color: #f0d7a4; }
 
@@ -1079,6 +1086,12 @@ body.is-pdf-exporting .print-root.print-layout .print-page {
 
 .print-root.print-layout .print-facts .fact[data-fact="expansion"] {
   padding-inline: 1.6mm;
+}
+
+.print-root.print-layout .print-facts .fact.is-expansion-mod {
+  color: #5b2d86;
+  border-color: #8a5bb5;
+  background: #f3e8ff;
 }
 
 .print-root.print-layout .print-facts .fact .icon,

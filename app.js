@@ -71,6 +71,7 @@ syncFilterControls();
 renderCollection();
 backfillHowtoVideos();
 backfillExpansionFlags();
+backfillExpansionLinks();
 
 document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const button = event.target.closest(".lang-btn");
@@ -501,14 +502,15 @@ function matchesFilters(game) {
   if (filters.hideExpansions && game.isExpansion) return false;
   if (filters.sale === "hide" && game.forSale) return false;
   if (filters.sale === "only" && !game.forSale) return false;
-  if (!matchesPlayerFilter(game)) return false;
+  const view = effectiveGameView(game);
+  if (!matchesPlayerFilter(view)) return false;
   if (
     !isFullSlider("playtime") &&
-    !overlapsBounds(game.minPlaytime, game.maxPlaytime, filters.playtimeMin, filters.playtimeMax)
+    !overlapsBounds(view.minPlaytime, view.maxPlaytime, filters.playtimeMin, filters.playtimeMax)
   ) {
     return false;
   }
-  if (!isFullSlider("weight") && !inBounds(game.weight, filters.weightMin, filters.weightMax)) {
+  if (!isFullSlider("weight") && !inBounds(view.weight, filters.weightMin, filters.weightMax)) {
     return false;
   }
   if (!isFullSlider("rating") && !inBounds(game.rating, filters.ratingMin, filters.ratingMax)) {
@@ -682,6 +684,7 @@ function formatSliderValue(value, decimals) {
 
 function gameCard(game) {
   const listView = collectionView === "list";
+  const view = effectiveGameView(game);
   const card = document.createElement("article");
   card.className = listView ? "game-card game-card--list" : "game-card";
   if (game.forSale) card.classList.add("is-for-sale");
@@ -716,8 +719,10 @@ function gameCard(game) {
   if (game.rating != null) {
     ratingBits.push(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
   }
-  if (game.weight != null) {
-    ratingBits.push(metaChip("weight", formatDecimal(game.weight), "rating-chip"));
+  if (view.weight != null) {
+    const weightChip = metaChip("weight", formatDecimal(view.weight), "rating-chip");
+    markExpansionMod(weightChip, view.expansionChanged.weight, "expansionModWeight");
+    ratingBits.push(weightChip);
   }
   if (game.isExpansion) {
     const expansion = document.createElement("span");
@@ -737,8 +742,16 @@ function gameCard(game) {
   const facts = document.createElement("ul");
   facts.className = "facts";
   [
-    factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers)),
-    factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime)),
+    markExpansionMod(
+      factItem("players", formatRangeValue(view.minPlayers, view.maxPlayers)),
+      view.expansionChanged.players,
+      "expansionModPlayers"
+    ),
+    markExpansionMod(
+      factItem("playtime", formatRangeValue(view.minPlaytime, view.maxPlaytime)),
+      view.expansionChanged.playtime,
+      "expansionModPlaytime"
+    ),
     factItem("age", game.minAge ? `${game.minAge}+` : null),
   ]
     .filter(Boolean)
@@ -934,6 +947,7 @@ async function backfillExpansionFlags() {
           const fresh = await loadGame(game.id);
           game.isExpansion = Boolean(fresh.isExpansion);
           if (fresh.url) game.url = fresh.url;
+          if (Array.isArray(fresh.expandsIds)) game.expandsIds = fresh.expandsIds;
         } catch {
           game.isExpansion = false;
         }
@@ -952,6 +966,130 @@ async function backfillExpansionFlags() {
   } finally {
     expansionBackfillBusy = false;
   }
+}
+
+let expansionLinksBackfillBusy = false;
+
+async function backfillExpansionLinks() {
+  if (expansionLinksBackfillBusy) return;
+  const missing = games.filter(
+    (game) => isExpansionGame(game) && !Array.isArray(game.expandsIds)
+  );
+  if (!missing.length) return;
+  expansionLinksBackfillBusy = true;
+  let dirty = 0;
+  try {
+    for (let i = 0; i < missing.length; i += 1) {
+      const game = missing[i];
+      if (!games.includes(game)) continue;
+      try {
+        game.expandsIds = await loadExpandsIds(game.id);
+      } catch {
+        game.expandsIds = [];
+      }
+      dirty += 1;
+      if (dirty % BACKFILL_SAVE_EVERY === 0) {
+        saveGames();
+        scheduleRender();
+      }
+      if (i < missing.length - 1) await wait(180);
+    }
+    if (dirty) {
+      saveGames();
+      scheduleRender();
+    }
+  } finally {
+    expansionLinksBackfillBusy = false;
+  }
+}
+
+function isExpansionGame(game) {
+  return (
+    Boolean(game?.isExpansion) ||
+    String(game?.url || "").includes("/boardgameexpansion/")
+  );
+}
+
+function ownedExpansionsFor(game) {
+  if (!game || isExpansionGame(game)) return [];
+  const id = String(game.id);
+  return games.filter(
+    (item) =>
+      isExpansionGame(item) &&
+      Array.isArray(item.expandsIds) &&
+      item.expandsIds.map(String).includes(id)
+  );
+}
+
+function rangeUnion(baseMin, baseMax, extras, minKey, maxKey) {
+  let min = baseMin ?? baseMax ?? null;
+  let max = baseMax ?? baseMin ?? null;
+  for (const extra of extras) {
+    const extraMin = extra[minKey] ?? extra[maxKey] ?? null;
+    const extraMax = extra[maxKey] ?? extra[minKey] ?? null;
+    if (extraMin != null) min = min == null ? extraMin : Math.min(min, extraMin);
+    if (extraMax != null) max = max == null ? extraMax : Math.max(max, extraMax);
+  }
+  return { min, max };
+}
+
+function displayedRange(min, max) {
+  return formatRangeValue(min, max) || "";
+}
+
+function displayedWeight(value) {
+  return value == null ? "" : formatDecimal(value);
+}
+
+function effectiveGameView(game) {
+  const expansions = ownedExpansionsFor(game);
+  const view = {
+    ...game,
+    expansionChanged: { players: false, playtime: false, weight: false },
+  };
+  if (!expansions.length) return view;
+
+  const players = rangeUnion(
+    game.minPlayers,
+    game.maxPlayers,
+    expansions,
+    "minPlayers",
+    "maxPlayers"
+  );
+  const playtime = rangeUnion(
+    game.minPlaytime,
+    game.maxPlaytime,
+    expansions,
+    "minPlaytime",
+    "maxPlaytime"
+  );
+  let weight = game.weight;
+  for (const expansion of expansions) {
+    if (expansion.weight == null) continue;
+    if (weight == null || expansion.weight > weight) weight = expansion.weight;
+  }
+
+  view.minPlayers = players.min;
+  view.maxPlayers = players.max;
+  view.minPlaytime = playtime.min;
+  view.maxPlaytime = playtime.max;
+  view.weight = weight;
+  view.expansionChanged.players =
+    displayedRange(players.min, players.max) !==
+    displayedRange(game.minPlayers, game.maxPlayers);
+  view.expansionChanged.playtime =
+    displayedRange(playtime.min, playtime.max) !==
+    displayedRange(game.minPlaytime, game.maxPlaytime);
+  view.expansionChanged.weight =
+    displayedWeight(weight) !== displayedWeight(game.weight);
+  return view;
+}
+
+function markExpansionMod(element, changed, titleKey) {
+  if (!element || !changed) return element;
+  element.classList.add("is-expansion-mod");
+  element.title = t(titleKey);
+  return element;
 }
 
 function wait(ms) {
@@ -1005,11 +1143,13 @@ function sortValue(game) {
     case "rating":
       return game.rating;
     case "weight":
-      return game.weight;
+      return effectiveGameView(game).weight;
     case "players":
-      return game.maxPlayers;
-    case "playtime":
-      return game.maxPlaytime ?? game.minPlaytime;
+      return effectiveGameView(game).maxPlayers;
+    case "playtime": {
+      const view = effectiveGameView(game);
+      return view.maxPlaytime ?? view.minPlaytime;
+    }
     default:
       return game.addedAt ?? 0;
   }

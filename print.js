@@ -222,16 +222,28 @@ function printFrontCard(game) {
   name.className = "print-name";
   name.textContent = game.name;
 
+  const view =
+    typeof effectiveGameView === "function" ? effectiveGameView(game) : game;
+  const changed = view.expansionChanged || {};
   const facts = document.createElement("ul");
   facts.className = "print-facts facts";
   [
-    factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers), "fact"),
-    factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime), "fact"),
+    markPrintExpansionMod(
+      factItem("players", formatRangeValue(view.minPlayers, view.maxPlayers), "fact"),
+      changed.players
+    ),
+    markPrintExpansionMod(
+      factItem("playtime", formatRangeValue(view.minPlaytime, view.maxPlaytime), "fact"),
+      changed.playtime
+    ),
     factItem("age", game.minAge ? `${game.minAge}+` : null, "fact"),
-    factItem(
-      "weight",
-      game.weight != null ? printDecimal(game.weight) : null,
-      "fact"
+    markPrintExpansionMod(
+      factItem(
+        "weight",
+        view.weight != null ? printDecimal(view.weight) : null,
+        "fact"
+      ),
+      changed.weight
     ),
     factItem(
       "rating",
@@ -329,6 +341,12 @@ function printBackCard(game) {
   }
 
   return card;
+}
+
+function markPrintExpansionMod(element, changed) {
+  if (!element || !changed) return element;
+  element.classList.add("is-expansion-mod");
+  return element;
 }
 
 function expansionFact(game) {
