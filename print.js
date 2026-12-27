@@ -222,28 +222,29 @@ function printFrontCard(game) {
   name.className = "print-name";
   name.textContent = game.name;
 
-  const view =
-    typeof effectiveGameView === "function" ? effectiveGameView(game) : game;
-  const changed = view.expansionChanged || {};
+  const expansionValues =
+    typeof expansionChangedValues === "function"
+      ? expansionChangedValues(game)
+      : { players: [], playtime: [], weight: [] };
   const facts = document.createElement("ul");
   facts.className = "print-facts facts";
   [
-    markPrintExpansionMod(
-      factItem("players", formatRangeValue(view.minPlayers, view.maxPlayers), "fact"),
-      changed.players
+    factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers), "fact"),
+    ...expansionValues.players.map((value) =>
+      markPrintExpansionMod(factItem("players", value, "fact"), true)
     ),
-    markPrintExpansionMod(
-      factItem("playtime", formatRangeValue(view.minPlaytime, view.maxPlaytime), "fact"),
-      changed.playtime
+    factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime), "fact"),
+    ...expansionValues.playtime.map((value) =>
+      markPrintExpansionMod(factItem("playtime", value, "fact"), true)
     ),
     factItem("age", game.minAge ? `${game.minAge}+` : null, "fact"),
-    markPrintExpansionMod(
-      factItem(
-        "weight",
-        view.weight != null ? printDecimal(view.weight) : null,
-        "fact"
-      ),
-      changed.weight
+    factItem(
+      "weight",
+      game.weight != null ? printDecimal(game.weight) : null,
+      "fact"
+    ),
+    ...expansionValues.weight.map((value) =>
+      markPrintExpansionMod(factItem("weight", printDecimal(value), "fact"), true)
     ),
     factItem(
       "rating",

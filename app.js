@@ -684,7 +684,6 @@ function formatSliderValue(value, decimals) {
 
 function gameCard(game) {
   const listView = collectionView === "list";
-  const view = effectiveGameView(game);
   const card = document.createElement("article");
   card.className = listView ? "game-card game-card--list" : "game-card";
   if (game.forSale) card.classList.add("is-for-sale");
@@ -719,11 +718,18 @@ function gameCard(game) {
   if (game.rating != null) {
     ratingBits.push(metaChip("rating", formatDecimal(game.rating), "rating-chip"));
   }
-  if (view.weight != null) {
-    const weightChip = metaChip("weight", formatDecimal(view.weight), "rating-chip");
-    markExpansionMod(weightChip, view.expansionChanged.weight, "expansionModWeight");
-    ratingBits.push(weightChip);
+  if (game.weight != null) {
+    ratingBits.push(metaChip("weight", formatDecimal(game.weight), "rating-chip"));
   }
+  expansionChangedValues(game).weight.forEach((value) => {
+    ratingBits.push(
+      markExpansionMod(
+        metaChip("weight", formatDecimal(value), "rating-chip"),
+        true,
+        "expansionModWeight"
+      )
+    );
+  });
   if (game.isExpansion) {
     const expansion = document.createElement("span");
     expansion.className = "status-badge expansion-badge";
@@ -742,15 +748,13 @@ function gameCard(game) {
   const facts = document.createElement("ul");
   facts.className = "facts";
   [
-    markExpansionMod(
-      factItem("players", formatRangeValue(view.minPlayers, view.maxPlayers)),
-      view.expansionChanged.players,
-      "expansionModPlayers"
+    factItem("players", formatRangeValue(game.minPlayers, game.maxPlayers)),
+    ...expansionChangedValues(game).players.map((value) =>
+      markExpansionMod(factItem("players", value), true, "expansionModPlayers")
     ),
-    markExpansionMod(
-      factItem("playtime", formatRangeValue(view.minPlaytime, view.maxPlaytime)),
-      view.expansionChanged.playtime,
-      "expansionModPlaytime"
+    factItem("playtime", formatRangeValue(game.minPlaytime, game.maxPlaytime)),
+    ...expansionChangedValues(game).playtime.map((value) =>
+      markExpansionMod(factItem("playtime", value), true, "expansionModPlaytime")
     ),
     factItem("age", game.minAge ? `${game.minAge}+` : null),
   ]
@@ -1083,6 +1087,39 @@ function effectiveGameView(game) {
   view.expansionChanged.weight =
     displayedWeight(weight) !== displayedWeight(game.weight);
   return view;
+}
+
+function expansionChangedValues(game) {
+  const expansions = ownedExpansionsFor(game);
+  const values = { players: [], playtime: [], weight: [] };
+  if (!expansions.length) return values;
+
+  const seenPlayers = new Set();
+  const seenPlaytime = new Set();
+  const seenWeight = new Set();
+  const basePlayers = displayedRange(game.minPlayers, game.maxPlayers);
+  const basePlaytime = displayedRange(game.minPlaytime, game.maxPlaytime);
+  const baseWeight = displayedWeight(game.weight);
+
+  expansions.forEach((expansion) => {
+    const players = displayedRange(expansion.minPlayers, expansion.maxPlayers);
+    if (players && players !== basePlayers && !seenPlayers.has(players)) {
+      seenPlayers.add(players);
+      values.players.push(players);
+    }
+    const playtime = displayedRange(expansion.minPlaytime, expansion.maxPlaytime);
+    if (playtime && playtime !== basePlaytime && !seenPlaytime.has(playtime)) {
+      seenPlaytime.add(playtime);
+      values.playtime.push(playtime);
+    }
+    if (expansion.weight == null) return;
+    const weight = displayedWeight(expansion.weight);
+    if (weight && weight !== baseWeight && !seenWeight.has(weight)) {
+      seenWeight.add(weight);
+      values.weight.push(expansion.weight);
+    }
+  });
+  return values;
 }
 
 function markExpansionMod(element, changed, titleKey) {
