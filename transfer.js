@@ -97,15 +97,22 @@ function parseAppExport(text) {
   if (!Array.isArray(list)) throw new Error("importInvalid");
   return list
     .filter((game) => game && game.id && game.name)
-    .map((game) => ({
-      ...game,
-      id: String(game.id),
-      forSale: Boolean(game.forSale),
-      isExpansion:
-        Boolean(game.isExpansion) ||
-        String(game.url || "").includes("/boardgameexpansion/"),
-      addedAt: game.addedAt || Date.now(),
-    }));
+    .map((game) => {
+      const next = {
+        ...game,
+        id: String(game.id),
+        forSale: Boolean(game.forSale),
+        addedAt: game.addedAt || Date.now(),
+      };
+      if ("isExpansion" in game) {
+        next.isExpansion =
+          Boolean(game.isExpansion) ||
+          String(game.url || "").includes("/boardgameexpansion/");
+      } else if (String(game.url || "").includes("/boardgameexpansion/")) {
+        next.isExpansion = true;
+      }
+      return next;
+    });
 }
 
 function parseBggCsvIds(text) {

@@ -202,6 +202,7 @@ async function loadGeekdoGame(id) {
     howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: isExpansionItem(item, url),
     expandsIds: expandsIdsFromItem(item),
+    expandsIdsVersion: EXPANDS_IDS_VERSION,
     url,
   };
 }
@@ -213,7 +214,7 @@ async function loadRecommendGame(id) {
   ]);
   if (!item || !item.name) throw new Error("gameNotFound");
   const url = item.url || `https://boardgamegeek.com/boardgame/${id}`;
-  return {
+  const game = {
     id: String(item.bgg_id || id),
     name: item.name,
     year: asYear(item.year),
@@ -233,9 +234,16 @@ async function loadRecommendGame(id) {
     howtoVideo,
     howtoVideoVersion: HOWTO_VIDEO_VERSION,
     isExpansion: Boolean(item.is_expansion) || String(url).includes("/boardgameexpansion/"),
-    expandsIds: await loadExpandsIds(id).catch(() => []),
     url,
   };
+  try {
+    game.expandsIds = await loadExpandsIds(id);
+    game.expandsIdsVersion = EXPANDS_IDS_VERSION;
+    if (game.expandsIds.length) game.isExpansion = true;
+  } catch {
+    /* retry later if parent links are missing */
+  }
+  return game;
 }
 
 function expandsIdsFromItem(item) {
@@ -249,7 +257,11 @@ async function loadExpandsIds(id) {
     "https://api.geekdo.com/api/geekitems?" +
       new URLSearchParams({ objectid: id, objecttype: "thing" })
   );
-  return expandsIdsFromItem(thing.item || {});
+  const item = thing.item || {};
+  if (String(item.objectid || "") !== String(id) || !item.name) {
+    throw new Error("gameNotFound");
+  }
+  return expandsIdsFromItem(item);
 }
 
 function isExpansionItem(item, url) {
@@ -260,6 +272,7 @@ function isExpansionItem(item, url) {
 }
 
 const HOWTO_VIDEO_VERSION = 2;
+const EXPANDS_IDS_VERSION = 1;
 const HOWTO_TITLE_RE =
   /how\s*to\s*play|learn\s*to\s*play|rules?\s*(overview|explained|explanation|teach)|tutorial|nutshell|regelerkl[aä]r|säännöt|ohje/i;
 

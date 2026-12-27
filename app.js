@@ -6,6 +6,7 @@ const statusEl = document.getElementById("status");
 const sortKeyEl = document.getElementById("sortKey");
 const sortDirBtn = document.getElementById("sortDir");
 
+const APP_VERSION = "0.80";
 const STORAGE_KEY = "boardgames";
 const FILTERS_KEY = "bg-filters-v3";
 const SALE_FILTERS = ["hide", "all", "only"];
@@ -44,6 +45,8 @@ let searchSerial = 0;
 let renderToken = 0;
 let filterRenderTimer = 0;
 let renderFrame = 0;
+let howtoBackfillBusy = false;
+let expansionBackfillBusy = false;
 
 const RENDER_BATCH = 36;
 const FILTER_RENDER_MS = 120;
@@ -65,13 +68,11 @@ const qrObserver =
 
 sortKeyEl.value = sortKey;
 applyStaticTranslations();
+syncAppVersion();
 updateSortButton();
 syncViewButtons();
 syncFilterControls();
 renderCollection();
-backfillHowtoVideos();
-backfillExpansionFlags();
-backfillExpansionLinks();
 
 document.querySelector(".lang-switch").addEventListener("click", (event) => {
   const button = event.target.closest(".lang-btn");
@@ -187,7 +188,7 @@ document.getElementById("importJson").addEventListener("change", async (event) =
     if (!merged.added && !merged.updated) setStatus("importNothing");
     else setStatus("importJsonDone", false, { added: merged.added, updated: merged.updated });
     backfillHowtoVideos();
-    backfillExpansionFlags();
+    backfillExpansionData();
   } catch {
     setStatus("importInvalid", true);
   } finally {
@@ -223,6 +224,7 @@ document.getElementById("importBggCsv").addEventListener("change", async (event)
     saveGames();
     scheduleRender(true);
     setStatus("importBggDone", false, { added: merged.added });
+    backfillExpansionData();
   } catch (error) {
     const key =
       error?.message === "importMissingObjectId" ? "importMissingObjectId" : "importInvalid";
@@ -899,9 +901,6 @@ function fillHowtoQr(link) {
   }
 }
 
-let howtoBackfillBusy = false;
-let expansionBackfillBusy = false;
-
 async function backfillHowtoVideos() {
   if (howtoBackfillBusy) return;
   const missing = games.filter((game) => game.howtoVideoVersion !== HOWTO_VIDEO_VERSION);
@@ -934,9 +933,23 @@ async function backfillHowtoVideos() {
   }
 }
 
-async function backfillExpansionFlags() {
+function syncAppVersion() {
+  const el = document.getElementById("appVersion");
+  if (!el) return;
+  el.textContent = APP_VERSION;
+  el.title = APP_VERSION;
+}
+
+function needsExpansionData(game) {
+  if (game.expandsIdsVersion === EXPANDS_IDS_VERSION && Array.isArray(game.expandsIds)) {
+    return false;
+  }
+  return true;
+}
+
+async function backfillExpansionData() {
   if (expansionBackfillBusy) return;
-  const missing = games.filter((game) => !("isExpansion" in game));
+  const missing = games.filter(needsExpansionData);
   if (!missing.length) return;
   expansionBackfillBusy = true;
   let dirty = 0;
@@ -944,55 +957,28 @@ async function backfillExpansionFlags() {
     for (let i = 0; i < missing.length; i += 1) {
       const game = missing[i];
       if (!games.includes(game)) continue;
-      if (String(game.url || "").includes("/boardgameexpansion/")) {
-        game.isExpansion = true;
-      } else {
-        try {
-          const fresh = await loadGame(game.id);
-          game.isExpansion = Boolean(fresh.isExpansion);
-          if (fresh.url) game.url = fresh.url;
-          if (Array.isArray(fresh.expandsIds)) game.expandsIds = fresh.expandsIds;
-        } catch {
-          game.isExpansion = false;
-        }
-        if (i < missing.length - 1) await wait(350);
-      }
-      dirty += 1;
-      if (dirty % BACKFILL_SAVE_EVERY === 0) {
-        saveGames();
-        scheduleRender();
-      }
-    }
-    if (dirty) {
-      saveGames();
-      scheduleRender();
-    }
-  } finally {
-    expansionBackfillBusy = false;
-  }
-}
-
-let expansionLinksBackfillBusy = false;
-
-async function backfillExpansionLinks() {
-  if (expansionLinksBackfillBusy) return;
-  const missing = games.filter(
-    (game) => isExpansionGame(game) && !Array.isArray(game.expandsIds)
-  );
-  if (!missing.length) return;
-  expansionLinksBackfillBusy = true;
-  let dirty = 0;
-  try {
-    for (let i = 0; i < missing.length; i += 1) {
-      const game = missing[i];
-      if (!games.includes(game)) continue;
       try {
-        game.expandsIds = await loadExpandsIds(game.id);
+        if (
+          isExpansionGame(game) &&
+          Array.isArray(game.expandsIds) &&
+          game.expandsIds.length &&
+          game.expandsIdsVersion !== EXPANDS_IDS_VERSION
+        ) {
+          game.expandsIdsVersion = EXPANDS_IDS_VERSION;
+        } else {
+          const expandsIds = await loadExpandsIds(game.id);
+          game.expandsIds = expandsIds;
+          game.expandsIdsVersion = EXPANDS_IDS_VERSION;
+          if (expandsIds.length) game.isExpansion = true;
+          else if (!("isExpansion" in game)) {
+            game.isExpansion = String(game.url || "").includes("/boardgameexpansion/");
+          }
+        }
+        dirty += 1;
       } catch {
-        game.expandsIds = [];
+        /* keep previous data so the next reload can retry */
       }
-      dirty += 1;
-      if (dirty % BACKFILL_SAVE_EVERY === 0) {
+      if (dirty && dirty % BACKFILL_SAVE_EVERY === 0) {
         saveGames();
         scheduleRender();
       }
@@ -1003,14 +989,15 @@ async function backfillExpansionLinks() {
       scheduleRender();
     }
   } finally {
-    expansionLinksBackfillBusy = false;
+    expansionBackfillBusy = false;
   }
 }
 
 function isExpansionGame(game) {
   return (
     Boolean(game?.isExpansion) ||
-    String(game?.url || "").includes("/boardgameexpansion/")
+    String(game?.url || "").includes("/boardgameexpansion/") ||
+    (Array.isArray(game?.expandsIds) && game.expandsIds.length > 0)
   );
 }
 
@@ -1242,8 +1229,12 @@ function loadGames() {
         if ("isExpansion" in game) {
           next.isExpansion =
             Boolean(game.isExpansion) ||
-            String(game.url || "").includes("/boardgameexpansion/");
-        } else if (String(game.url || "").includes("/boardgameexpansion/")) {
+            String(game.url || "").includes("/boardgameexpansion/") ||
+            (Array.isArray(game.expandsIds) && game.expandsIds.length > 0);
+        } else if (
+          String(game.url || "").includes("/boardgameexpansion/") ||
+          (Array.isArray(game.expandsIds) && game.expandsIds.length > 0)
+        ) {
           next.isExpansion = true;
         }
         return next;
@@ -1274,3 +1265,7 @@ function formatDecimal(value) {
 function formatInteger(value) {
   return new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }).format(value);
 }
+
+backfillExpansionData().finally(() => {
+  backfillHowtoVideos();
+});
