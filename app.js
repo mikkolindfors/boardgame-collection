@@ -936,8 +936,8 @@ async function backfillHowtoVideos() {
 function syncAppVersion() {
   const el = document.getElementById("appVersion");
   if (!el) return;
-  el.textContent = APP_VERSION;
-  el.title = APP_VERSION;
+  el.textContent = `v. ${APP_VERSION}`;
+  el.title = `v. ${APP_VERSION}`;
 }
 
 function needsExpansionData(game) {
